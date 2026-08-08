@@ -1,0 +1,130 @@
+/* Reset básico */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* Fundo um pouco diferente do site público para o Admin saber que está na área restrita */
+body {
+    background-color: #e9ecef;
+    color: #333;
+}
+
+/* Cabeçalho do Painel Admin */
+.header-admin {
+    background-color: #ffffff;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+/* Botão de Sair */
+.btn-sair {
+    background-color: #dc3545; /* Vermelho para indicar saída/alerta */
+    color: white;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+.btn-sair:hover {
+    background-color: #c82333;
+}
+
+/* Container padrão */
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Container específico para centralizar o Login na tela inteira */
+.login-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+/* A famosa caixinha branca */
+.card {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 30px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    width: 100%;
+}
+
+/* Títulos dentro dos cards */
+.card h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #222;
+}
+
+.card h3 {
+    color: #555;
+    margin-bottom: 15px;
+    margin-top: 10px;
+}
+
+/* --- ESTILOS DOS FORMULÁRIOS --- */
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #444;
+}
+
+/* Formata todos os campos de digitar de uma vez só */
+input[type="text"], 
+input[type="password"], 
+select, 
+textarea {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 15px;
+    background-color: #fafafa;
+}
+
+/* Muda a cor da borda quando clica no campo */
+input:focus, select:focus, textarea:focus {
+    border-color: #666;
+    outline: none;
+    background-color: #fff;
+}
+
+/* Botão bonitão */
+button {
+    width: 100%;
+    padding: 12px;
+    background-color: #333;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+button:hover {
+    background-color: #555;
+}
+
+/* Linha divisória */
+hr {
+    margin: 20px 0;
+    border: 0;
+    border-top: 1px solid #ddd;
+}

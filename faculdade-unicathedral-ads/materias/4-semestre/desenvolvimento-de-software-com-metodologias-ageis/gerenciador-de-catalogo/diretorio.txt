@@ -1,0 +1,39 @@
+Diretório Raiz
+
+index.php: A vitrine principal do projeto, listando o catálogo público e aplicando os filtros.
+
+detalhes.php: A página pública que exibe a ficha técnica completa de uma obra e os perfis dos personagens vinculados.
+
+.gitignore: Arquivo essencial para não subir credenciais do banco local ou arquivos de sistema para o repositório.
+
+README.md: O documento de apresentação do projeto com as instruções de execução e os diagramas que você elaborou.
+
+Diretório /assets (Recursos Estáticos)
+
+css/style.css: A folha de estilos contendo toda a parte visual e regras de responsividade.
+
+js/main.js: Arquivo para manipulação de interações de front-end (se necessário).
+
+img/: Pasta destinada a receber os uploads de pôsteres e fotos de perfil dos personagens.
+
+Diretório /config (Configurações e Lógica Global)
+
+conexao.php: O script central que estabelece e retorna a conexão com o MySQL.
+
+sessao.php: Funções utilitárias para verificar se a sessão do administrador está ativa e proteger as rotas.
+
+Diretório /admin (Painel Restrito)
+
+login.php: O formulário inicial que recebe o usuário e a senha para validação.
+
+index.php: O dashboard do administrador após o login bem-sucedido.
+
+series.php: O módulo responsável pelas operações de CRUD (criar, ler, atualizar e deletar) referentes às séries.
+
+personagens.php: O módulo de CRUD exclusivo dos personagens, incluindo a lógica que obriga a seleção prévia de uma série (chave estrangeira).
+
+logout.php: Script focado apenas em destruir os dados da sessão e redirecionar de volta ao login.
+
+Diretório /database (Persistência e Estrutura)
+
+schema.sql: O arquivo que guarda as queries de CREATE TABLE e os comandos iniciais de INSERT (perfeito para já deixar o banco populado com os dados da Elliot, do Mr. Robot e da fsociety para os testes de interface).
