@@ -67,6 +67,6 @@ diretorio_do_script = os.path.dirname(os.path.abspath(__file__))
 
 # Como o script já está dentro da pasta 'algoritmo-e-logica-de-programacao', 
 # nós só precisamos juntar ele com o nome da pasta alvo que está ao lado dele.
-caminho_alvo = os.path.join(diretorio_do_script, 'faculdade-ufmt-cc/materias/')
+caminho_alvo = os.path.join(diretorio_do_script, 'faculdade-ufmt-cc/materias/4-semestre/')
 
 substituir_underline_por_hifen(caminho_alvo)
