@@ -6,6 +6,6 @@ session_start();
 session_destroy();
 
 // Manda o usuário de volta para a tela de login
-header("Location: login.php");
+header("Location: ../admin/login.php");
 exit;
 ?>

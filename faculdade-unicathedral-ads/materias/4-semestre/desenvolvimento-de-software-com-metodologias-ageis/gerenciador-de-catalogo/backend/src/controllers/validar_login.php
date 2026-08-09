@@ -3,7 +3,7 @@
 session_start();
 
 // Puxa o arquivo de conexão com o banco
-require_once 'conexao.php';
+require_once '../config/conexao.php';
 
 // Verifica se os dados realmente vieram do formulário
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -28,12 +28,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $_SESSION['admin_logado'] = true;
             $_SESSION['id_admin'] = $usuario['idusuarios'];
             
-            header("Location: index.php");
+            header("Location: ../admin/index.php");
             exit;
 
         } else {
             // Falhou! Manda de volta pro login com erro
-            echo "<script>alert('Login ou senha incorretos!'); window.location.href='login.php';</script>";
+            echo "<script>alert('Login ou senha incorretos!'); window.location.href='../admin/login.php';</script>";
         }
 
     } catch (PDOException $e) {
@@ -41,7 +41,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 } else {
     // Se tentarem acessar o arquivo direto pela URL, manda pro login
-    header("Location: login.php");
+    header("Location: ../admin/login.php");
     exit;
 }
 ?>

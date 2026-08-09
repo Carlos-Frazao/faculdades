@@ -1,6 +1,6 @@
 <?php
 // Configurações do banco de dados (padrão do XAMPP)
-$host = 'localhost';
+$host = '127.0.0.1';
 $dbname = 'catalogo_serie';
 $usuario = 'root';
 $senha = '';
@@ -9,7 +9,7 @@ try {
     // Cria a conexão PDO
     $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $usuario, $senha);
     
-    // Configura o PDO para avisar se der algum erro no SQL (salva muito tempo na hora de debugar)
+    // Configura o PDO para avisar se der algum erro no SQL
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     
 } catch (PDOException $e) {

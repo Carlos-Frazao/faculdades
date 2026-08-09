@@ -1,4 +1,4 @@
-<?php require_once 'verifica_login.php'; ?>
+<?php require_once '../middlewares/verifica_login.php'; ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -12,7 +12,7 @@
 
     <header class="header-admin">
         <h1>Painel do Administrador</h1>
-        <a href="logout.php" class="btn-sair">Sair do Sistema</a>
+        <a href="../controllers/logout.php" class="btn-sair">Sair do Sistema</a>
     </header>
 
     <main class="container">
@@ -20,7 +20,7 @@
             
             <h2>Inserir no Catálogo</h2>
 
-            <form action="processa_cadastro.php" method="POST">
+            <form action="../controllers/processa_cadastro.php" method="POST">
                 
                 <label>O que você vai inserir?</label>
                 <select name="tipo_cadastro" id="tipo_cadastro" onchange="alternarFormulario()">

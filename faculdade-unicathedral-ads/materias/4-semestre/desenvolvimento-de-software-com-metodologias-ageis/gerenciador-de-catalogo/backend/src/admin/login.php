@@ -14,7 +14,7 @@
             
             <h2>Acesso Restrito</h2>
             
-            <form action="validar_login.php" method="POST">
+            <form action="../controllers/validar_login.php" method="POST">
                 
                 <label>Login:</label>
                 <input type="text" name="login" required>

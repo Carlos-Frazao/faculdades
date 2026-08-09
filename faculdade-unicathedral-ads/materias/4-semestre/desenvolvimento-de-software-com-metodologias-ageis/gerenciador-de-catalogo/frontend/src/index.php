@@ -12,10 +12,7 @@
 		</header>
 		<main class="container">
 			<div class="cards">
-				<article class="card">
-					<img src="#" alt="Capa da Série tal">
-					<h2>Nome da série</h2>
-				</article>
+				<?php include 'components/card_serie.php'; ?>
 			</div>
 		</main>
 		<footer>
