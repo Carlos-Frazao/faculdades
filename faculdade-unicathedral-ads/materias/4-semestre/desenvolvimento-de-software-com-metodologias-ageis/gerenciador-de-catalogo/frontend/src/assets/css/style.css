@@ -7,22 +7,48 @@
 }
 
 body {
-    background-color: #f4f4f9; /* Um cinza super claro e minimalista */
+    background-color: #899bdd; /* Um cinza super claro e minimalista */
     color: #333;
 }
 
 header {
-    background-color: #ffffff;
+    background-color: #3583f8;
     padding: 20px;
     text-align: center;
     box-shadow: 0 2px 5px rgba(0,0,0,0.1); /* Sombreado leve */
+    margin-bottom: 0px;
+}
+nav {
+    background-color: #3583f8;
+    padding: 10px 0;
+    text-align: center;
     margin-bottom: 30px;
+    
+}
+
+nav ul {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    
+}
+
+nav a {
+    text-decoration: none;
+    color: #fff;
+    font-weight: bold;
+    transition: color 0.3s ease;
+    color: #333;
 }
 
 .container {
     max-width: 1200px; /* Limita a largura máxima da tela */
     margin: 0 auto;    /* Centraliza o container */
     padding: 0 20px;
+    
 }
 
 /* A Mágica do Grid */
@@ -35,7 +61,7 @@ header {
 
 /* Estilo do Card Minimalista */
 .card {
-    background-color: #ffffff;
+    background-color: #c0bfbf;
     border-radius: 8px;
     padding: 15px;
     text-align: center;
@@ -63,10 +89,11 @@ header {
 }
 
 footer {
+    display: block;
     text-align: center;
     padding: 20px;
-    margin-top: 50px;
-    background-color: #ffffff;
-    color: #777;
+    margin-top: 25%;
+    background-color: #3583f8;
+    color: #0b0b0b;
     font-size: 0.9rem;
 }
