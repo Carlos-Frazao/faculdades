@@ -1,1 +1,0 @@
-Gerando esse arquivo para poder mandar essa pasta para o repo, remoto.
