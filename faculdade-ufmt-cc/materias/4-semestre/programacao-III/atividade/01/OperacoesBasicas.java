@@ -42,7 +42,7 @@ public class OperacoesBasicas {
                 int num8 = entrada.nextInt();
                 double divisao = (double) num7 / num8;
                 System.out.println("O resultado da divisão é: " + divisao);
-                break;
+                break; 
         }
     }
 }
