@@ -1,4 +1,4 @@
 <article class="card">
-    <img src="#" alt="Capa da Série tall">
-    <h2>Nome da série</h2>
+    <img src="<?php echo htmlspecialchars($serie['url_capa']); ?>" alt="Capa de <?php echo htmlspecialchars($serie['titulo']); ?>">
+    <h2><?php echo htmlspecialchars($serie['titulo']); ?></h2>
 </article>
