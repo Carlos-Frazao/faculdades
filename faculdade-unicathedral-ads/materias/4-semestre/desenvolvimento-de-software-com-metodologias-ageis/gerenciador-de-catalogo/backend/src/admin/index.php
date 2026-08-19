@@ -41,10 +41,17 @@
                     <textarea name="descricao" rows="3"></textarea>
 
                     <label>Ano Lançamento:</label>
-                    <select name="ano_lancamento">
-                        <option value="2024">2024</option>
-                        <option value="2025">2025</option>
-                        <option value="2026">2026</option>
+                    <select name="ano_lancamento" id="ano_lancamento" required>
+                        <option value="">Selecione o ano...</option>
+                        <?php
+                        // Pega o ano atual automaticamente pelo servidor
+                        $ano_atual = date("Y"); 
+                        
+                        // Faz um loop do ano atual descendo até 1950
+                        for ($ano = $ano_atual; $ano >= 1950; $ano--) {
+                            echo "<option value=\"$ano\">$ano</option>";
+                        }
+                        ?>
                     </select>
 
                     <label>URL da Capa:</label>
@@ -73,6 +80,51 @@
                 <button type="submit">Salvar no Banco de Dados</button>
 
             </form>
+
+            <!-- Read = ler  e  buscando todo o conteúdo do banco e jogando na tela admin com botão de [ATUALIZAR E EXCLUIR] -->
+            <hr style="margin: 40px 0;">
+            <h2>Séries Cadastradas (Gerenciamento)</h2>
+
+            <table style="width: 100%; margin-top: 20px; text-align: left; border-collapse: collapse;">
+                <thead>
+                    <tr style="background-color: #3583f8; color: white;">
+                        <th style="padding: 10px;">ID</th>
+                        <th style="padding: 10px;">Capa</th>
+                        <th style="padding: 10px;">Título</th>
+                        <th style="padding: 10px;">Ano</th>
+                        <th style="padding: 10px;">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php
+                    // 1. Puxa a conexão e busca as séries
+                    require_once '../config/conexao.php';
+                    $sql = "SELECT * FROM series ORDER BY idseries DESC";
+                    $stmt = $pdo->query($sql);
+                    $series_admin = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+                    // 2. Monta as linhas da tabela
+                    if (count($series_admin) > 0) {
+                        foreach ($series_admin as $serie) {
+                            echo "<tr style='border-bottom: 1px solid #ccc;'>";
+                            echo "<td style='padding: 10px;'>" . htmlspecialchars($serie['idseries']) . "</td>";
+                            echo "<td style='padding: 10px;'><img src='" . htmlspecialchars($serie['url_capa']) . "' width='50' style='border-radius: 4px;'></td>";
+                            echo "<td style='padding: 10px;'>" . htmlspecialchars($serie['titulo']) . "</td>";
+                            echo "<td style='padding: 10px;'>" . htmlspecialchars($serie['ano_lancamento']) . "</td>";
+                            
+                            // 3. Os botões de U (Update) e D (Delete) com o ID na URL
+                            echo "<td style='padding: 10px;'>
+                                    <a href='editar_serie.php?id=" . $serie['idseries'] . "' style='text-decoration: none;'>✏️ Editar</a> &nbsp;|&nbsp; 
+                                    <a href='../controllers/deletar_serie.php?id=" . $serie['idseries'] . "' style='text-decoration: none;' onclick=\"return confirm('Tem certeza que o meliante deseja excluir a série " . htmlspecialchars($serie['titulo']) . "?');\">🗑️ Excluir</a>
+                                </td>";
+                            echo "</tr>";
+                        }
+                    } else {
+                        echo "<tr><td colspan='5' style='padding: 10px; text-align: center;'>Nenhuma série cadastrada.</td></tr>";
+                    }
+                    ?>
+                </tbody>
+            </table>
 
         </section>
     </main>
