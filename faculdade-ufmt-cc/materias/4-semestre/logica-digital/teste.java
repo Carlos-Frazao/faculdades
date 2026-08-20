@@ -1,3 +1,3 @@
 import java.util.Scanner;
 
-Public class 
+Public class Teste
