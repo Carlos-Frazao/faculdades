@@ -1,3 +1,8 @@
 import java.util.Scanner;
 
-Public class Teste
+public class teste {
+    public static voud main() {
+        System.out.println("Heloi word!");
+        
+}
+}
