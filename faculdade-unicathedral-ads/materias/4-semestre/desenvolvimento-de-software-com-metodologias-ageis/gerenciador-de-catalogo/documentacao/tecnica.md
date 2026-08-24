@@ -1,5 +1,29 @@
 # Documentação Técnica: Sistema de Gerenciamento de Catálogo (CRUD)
 
+# OQUE FALTA AINDA 
+    Inserir séries/filmes está funcionando
+    Falta inserir personagens (Fazer o editar e excluir para os personagens tbm)
+
+    RF:
+        Interface Pública:
+            RF01✅ – Consultar Catálogo de Séries: O sistema deve permitir que qualquer visitante visualize a listagem de todas as séries televisivas registadas na base de dados.
+            RF02❌ – Visualizar Perfis de Personagens: O  sistema  deve  permitir  que  o  visitante aceda à página detalhada de uma série e visualize o elenco de personagens associado a essa obra. Atualmente o usuário só consegue ver as séries catalogadas.
+            RF03❌ – Filtrar Série/Filme: O sistema deve disponibilizar filtros na interface para que o visitante possa selecionar o estilo. É fácil colocar um filtro
+            RF04❌  –  Adicionar  Comentário:  O  sistema  deve  permitir  que  o  visitante  publique comentários  em  texto  nas  páginas  detalhadas  das  séries  ou  filmes,  promovendo  a interação e a troca de opiniões sobre as obras registradas.
+            RF05❌ – Adicionar Curtidas na Série/Filme: O sistema deve disponibilizar um recurso visual  interativo  (como  um  botão  de  "curtir")  para  que  o  visitante  possa  registrar  sua avaliação positiva, ajudando a quantificar a popularidade das obras no catálogo.
+
+        Painel Restrito:
+            RF06✅ – Autenticação de Utilizador: O  sistema  deve  exigir  um  nome  de  utilizador  e uma palavra-passe válidos para conceder acesso ao painel administrativo.
+            RF07✅ – Gerir Séries (CRUD): O sistema deve permitir que o administrador insira novas séries, edite as informações de séries existentes e remova registros da base de dados.
+            RF08❌  –  Gerir  Personagens  (CRUD):  O  sistema  deve  permitir  que  o  administrador registre  novos  personagens  (vinculando-os  obrigatoriamente  a  uma  série  existente), atualize os seus dados (nome, descrição, afiliação, imagem) e os elimine do sistema.
+            RF09✅  –  Encerramento  de  Sessão  (Logout):  O  sistema  deve  permitir  que  o administrador  termine  a  sua  sessão  em  segurança,  invalidando  o  acesso  ao  painel  sem uma nova autenticação.
+    RNF:
+        RNF01✅ – Ambiente de Execução (Tecnologia): O sistema deve ser desenvolvido para ambiente Web, utilizando as tecnologias HTML5, CSS3 e JavaScript para o front-end e a linguagem PHP para o processamento no back-end.
+        RNF02✅ – Persistência de Dados: O sistema deve utilizar um sistema de gestão de bases de  dados  relacional  (SGBD  MySQL)  para  armazenar  de  forma  segura  todas  as informações do catálogo e dos utilizadores.
+        RNF03✅  –  Usabilidade  e  Responsividade:  A  interface  pública  do  visitante  deve  ser totalmente responsiva, adaptando-se corretamente a diferentes tamanhos de ecrã, como computadores de secretária, tablets e dispositivos móveis.
+        RNF04✅ – Segurança da Informação: O sistema não deve armazenar palavras-passe em texto limpo na base de dados. Todas as credenciais de acesso do administrador devem ser cifradas  utilizando  algoritmos  de  hashing  seguros  (como  o  password_hash  nativo  do PHP).
+        RNF05✅ – Compatibilidade: A aplicação deve ser compatível e renderizar corretamente nos  principais  navegadores  do  mercado  (Google  Chrome,  Mozilla  Firefox,  Microsoft Edge e Safari).
+
 ## 1. Visão Geral do Sistema
 O presente documento detalha a arquitetura, o fluxo de dados e a implementação técnica de um sistema de gerenciamento de catálogo de séries e filmes. A aplicação foi desenvolvida utilizando o paradigma estrutural focado na modularização de responsabilidades (uma abordagem inspirada no padrão MVC - *Model-View-Controller*), utilizando **PHP** no lado do servidor, **MariaDB/MySQL** como sistema de gerenciamento de banco de dados relacional, e **HTML5/CSS3** para a renderização da interface de usuário.
 
