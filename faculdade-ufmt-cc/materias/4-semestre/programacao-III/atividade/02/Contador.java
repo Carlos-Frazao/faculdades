@@ -13,6 +13,10 @@ public class Contador {
         // Criando os objetos
         Contador obj1 = new Contador();
         Contador obj2 = new Contador();
+        Contador obj3 = new Contador();
+        Contador obj4 = new Contador();
+        Contador obj5 = new Contador();
+        
 
         // Chamando a função Contador, que no caso é o construtor
         Contador.mostrarTotal();
