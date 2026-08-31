@@ -47,7 +47,7 @@ ENGINE = InnoDB;
 CREATE TABLE IF NOT EXISTS `catalogo_serie`.`personagens` (
   `idpersonagens` INT NOT NULL AUTO_INCREMENT,
   `nome` VARCHAR(100) NOT NULL,
-  `url_foto` VARCHAR(45) NULL,
+  `url_foto` VARCHAR(500) NULL,
   `series_idseries` INT NOT NULL,
   PRIMARY KEY (`idpersonagens`),
   INDEX `fk_personagens_series_idx` (`series_idseries` ASC) VISIBLE,
