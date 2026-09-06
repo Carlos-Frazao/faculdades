@@ -1,10 +1,10 @@
 <?php
 // Configurações do banco de dados (PostgreSQL local)
-$host = 'postgresql://postgres:Eduardo_0200@db.ljtlkeybkqoxhmtggzzf.supabase.co:5432/postgres';
+$host = 'db.ljtlkeybkqoxhmtggzzf.supabase.co';
 $port = '5432';           // Porta padrão do PostgreSQL
-$dbname = 'catalogo_serie';
+$dbname = 'postgres'; // Nome do banco de dados que você criou no supabase
 $usuario = 'postgres';    // Usuário padrão do PostgreSQL
-$senha = 'Eduardo_0200';              // Defina a senha que você configurou no supabase
+$senha = 'Frazao_0200';              // Defina a senha que você configurou no supabase
 
 try {
     // Cria a conexão PDO com PostgreSQL
