@@ -1,9 +1,9 @@
 <?php
 // Configurações do banco de dados (PostgreSQL local)
-$host = 'db.ljtlkeybkqoxhmtggzzf.supabase.co';
-$port = '5432';           // Porta padrão do PostgreSQL
+$host = 'aws-0-us-west-2.pooler.supabase.com';
+$port = '6543';           // Porta padrão do PostgreSQL
 $dbname = 'postgres'; // Nome do banco de dados que você criou no supabase
-$usuario = 'postgres';    // Usuário padrão do PostgreSQL
+$usuario = 'postgres.ljtlkeybkqoxhmtggzzf';    // Usuário padrão do PostgreSQL
 $senha = 'Frazao_0200';              // Defina a senha que você configurou no supabase
 
 try {
