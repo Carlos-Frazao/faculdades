@@ -1,5 +1,8 @@
 # Documentação Técnica: Sistema de Gerenciamento de Catálogo (CRUD)
-
+# Funcionalidedes:
+    colocar estrela
+    perfil
+    
 # OQUE FALTA AINDA 
     Inserir séries/filmes está funcionando
     Falta inserir personagens (Fazer o editar e excluir para os personagens tbm)
