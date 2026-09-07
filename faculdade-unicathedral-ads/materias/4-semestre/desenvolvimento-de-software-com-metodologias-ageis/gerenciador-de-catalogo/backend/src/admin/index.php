@@ -68,6 +68,23 @@ $personagens_admin = $stmt_personagens->fetchAll(PDO::FETCH_ASSOC);
                         ?>
                     </select>
 
+                    <label>Gênero:</label>
+                    <select name="genero" id="genero_serie">
+                        <option value="">Selecione o gênero...</option>
+                        <option value="Ação">Ação</option>
+                        <option value="Comédia">Comédia</option>
+                        <option value="Drama">Drama</option>
+                        <option value="Suspense">Suspense</option>
+                        <option value="Terror">Terror</option>
+                        <option value="Ficção Científica">Ficção Científica</option>
+                        <option value="Fantasia">Fantasia</option>
+                        <option value="Documentário">Documentário</option>
+                        <option value="Animação">Animação</option>
+                        <option value="Romance">Romance</option>
+                        <option value="Crime">Crime</option>
+                        <option value="Musical">Musical</option>
+                    </select>
+
                     <label>URL da Capa:</label>
                     <input type="text" name="url_capa" id="url_capa_serie">
                 </div>
