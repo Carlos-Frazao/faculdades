@@ -1,4 +1,5 @@
 <?php
+session_start();
 require_once '../../backend/src/config/conexao.php';
 
 if (!isset($_GET['id']) || (int) $_GET['id'] <= 0) {
@@ -7,6 +8,10 @@ if (!isset($_GET['id']) || (int) $_GET['id'] <= 0) {
 }
 
 $idpersonagens = (int) $_GET['id'];
+
+// Verificar se o usuário público está autenticado
+$usuario_logado = isset($_SESSION['usuario_logado'], $_SESSION['id_usuario']) && $_SESSION['usuario_logado'] === true;
+$usuario_nome = $usuario_logado ? htmlspecialchars($_SESSION['usuario_nome']) : '';
 
 try {
     $sql = "SELECT p.idpersonagens,
@@ -44,8 +49,18 @@ $nome_serie = htmlspecialchars($personagem['serie_titulo']);
     <link rel="stylesheet" href="./assets/css/style.css">
 </head>
 <body>
-    <header>
+    <header class="cabecalho-publico">
         <h1>Gerenciamento de Catálogo</h1>
+        <nav class="nav-conta" aria-label="Navegação de conta">
+            <a href="index.php">Catálogo</a>
+            <?php if ($usuario_logado): ?>
+                <span class="nav-usuario">Olá, <strong><?php echo $usuario_nome; ?></strong></span>
+                <a href="../../backend/src/controllers/logout_usuario.php">Sair</a>
+            <?php else: ?>
+                <a href="login.php">Entrar</a>
+                <a href="cadastro.php">Criar conta</a>
+            <?php endif; ?>
+        </nav>
     </header>
 
     <main class="personagem-detalhes-container">
