@@ -17,8 +17,8 @@ if ($nome === '' || $login === '' || $senha === '' || $confirmar_senha === '') {
     $erro = 'Preencha todos os campos.';
 } elseif (mb_strlen($nome) > 100 || mb_strlen($login) > 50) {
     $erro = 'Nome ou login excede o limite permitido.';
-} elseif (!preg_match('/^[A-Za-z0-9_.-]+$/', $login)) {
-    $erro = 'O login pode conter apenas letras, números, ponto, hífen e sublinhado.';
+} elseif (preg_match('/\s/', $login)) {
+    $erro = 'O login não pode conter espaços em branco.';
 } elseif (mb_strlen($senha) < 6) {
     $erro = 'A senha deve ter pelo menos 6 caracteres.';
 } elseif ($senha !== $confirmar_senha) {
@@ -26,7 +26,7 @@ if ($nome === '' || $login === '' || $senha === '' || $confirmar_senha === '') {
 }
 
 if ($erro !== '') {
-    header('Location: ../../../frontend/src/cadastro.php?erro=' . urlencode($erro));
+    header('Location: ../../../frontend/src/cadastro.php?erro=' . urlencode($erro) . '&nome=' . urlencode($nome) . '&login=' . urlencode($login));
     exit;
 }
 
@@ -49,7 +49,7 @@ try {
         $erro = 'Não foi possível criar sua conta agora.';
     }
 
-    header('Location: ../../../frontend/src/cadastro.php?erro=' . urlencode($erro));
+    header('Location: ../../../frontend/src/cadastro.php?erro=' . urlencode($erro) . '&nome=' . urlencode($nome) . '&login=' . urlencode($login));
     exit;
 }
 ?>

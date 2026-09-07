@@ -1,5 +1,7 @@
 <?php
 $erro = $_GET['erro'] ?? '';
+$nome_anterior = $_GET['nome'] ?? '';
+$login_anterior = $_GET['login'] ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -30,11 +32,11 @@ $erro = $_GET['erro'] ?? '';
 
             <form action="../../backend/src/controllers/processa_cadastro_usuario.php" method="POST" class="form-conta">
                 <label for="nome">Nome que aparecerá nos comentários</label>
-                <input type="text" id="nome" name="nome" maxlength="100" autocomplete="name" required>
+                <input type="text" id="nome" name="nome" maxlength="100" value="<?php echo htmlspecialchars($nome_anterior); ?>" autocomplete="name" required>
 
                 <label for="login">Login</label>
-                <input type="text" id="login" name="login" maxlength="50" pattern="[A-Za-z0-9_.-]+" autocomplete="username" required>
-                <small>Use letras, números, ponto, hífen ou sublinhado.</small>
+                <input type="text" id="login" name="login" maxlength="50" value="<?php echo htmlspecialchars($login_anterior); ?>" autocomplete="username" required>
+                <small>Não utilize espaços em branco.</small>
 
                 <label for="senha">Senha</label>
                 <input type="password" id="senha" name="senha" minlength="6" autocomplete="new-password" required>
