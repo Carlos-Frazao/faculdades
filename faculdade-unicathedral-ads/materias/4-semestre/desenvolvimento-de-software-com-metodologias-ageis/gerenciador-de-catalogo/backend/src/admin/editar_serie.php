@@ -34,20 +34,9 @@ if (isset($_GET['id'])) {
 <head>
     <meta charset="UTF-8">
     <title>Editar Catálogo</title>
-    <!-- Um CSS básico só para essa tela não ficar bagunçada -->
-    <style>
-        body { background-color: #899bdd; font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .form-container { background-color: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
-        .form-container h2 { text-align: center; color: #333; margin-top: 0; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
-        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-        .btn-salvar { width: 100%; padding: 12px; background-color: #333; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; transition: 0.3s; }
-        .btn-salvar:hover { background-color: #555; }
-        .btn-voltar { display: block; text-align: center; margin-top: 15px; text-decoration: none; color: #3583f8; font-weight: bold; }
-    </style>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
+<body class="pagina-editar-personagem">
 
 <div class="form-container">
     <h2>✏️ Editar Série</h2>
@@ -74,10 +63,24 @@ if (isset($_GET['id'])) {
             <label>Ano Lançamento:</label>
             <select name="ano_lancamento" required>
                 <?php
-                $ano_atual = date("Y"); 
+                $ano_atual = date("Y");
                 for ($ano = $ano_atual; $ano >= 1950; $ano--) {
                     $selecionado = ($ano == $serie_edit['ano_lancamento']) ? 'selected' : '';
                     echo "<option value=\"$ano\" $selecionado>$ano</option>";
+                }
+                ?>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Gênero:</label>
+            <select name="genero" required>
+                <option value="">Selecione o gênero...</option>
+                <?php
+                $generos = ['Ação', 'Comédia', 'Drama', 'Suspense', 'Terror', 'Ficção Científica', 'Fantasia', 'Documentário', 'Animação', 'Romance', 'Crime', 'Musical'];
+                foreach ($generos as $genero) {
+                    $selecionado = ($genero == $serie_edit['genero']) ? 'selected' : '';
+                    echo "<option value=\"$genero\" $selecionado>$genero</option>";
                 }
                 ?>
             </select>
