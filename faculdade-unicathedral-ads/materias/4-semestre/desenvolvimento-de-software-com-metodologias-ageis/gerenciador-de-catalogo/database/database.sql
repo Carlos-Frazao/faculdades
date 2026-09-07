@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS personagens (
   idpersonagens SERIAL PRIMARY KEY,
   nome VARCHAR(100) NOT NULL,
   url_foto VARCHAR(500),
+  descricao TEXT,
   series_idseries INT NOT NULL,
   CONSTRAINT fk_personagens_series
     FOREIGN KEY (series_idseries)
