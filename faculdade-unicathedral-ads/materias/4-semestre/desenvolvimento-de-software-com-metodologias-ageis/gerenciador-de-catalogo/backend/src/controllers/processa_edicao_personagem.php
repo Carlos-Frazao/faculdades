@@ -7,6 +7,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $idpersonagens   = $_POST['idpersonagens'];
     $nome            = trim($_POST['nome']);
     $url_foto        = trim($_POST['url_foto']);
+    $descricao       = trim($_POST['descricao'] ?? '');
     $series_idseries = $_POST['series_idseries'];
 
     if (empty($idpersonagens) || empty($nome) || empty($series_idseries)) {
@@ -17,6 +18,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $sql = "UPDATE personagens
                 SET nome = :nome,
                     url_foto = :url_foto,
+                    descricao = :descricao,
                     series_idseries = :series_idseries
                 WHERE idpersonagens = :idpersonagens";
 
@@ -24,6 +26,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         $stmt->bindValue(':nome', $nome);
         $stmt->bindValue(':url_foto', $url_foto);
+        $stmt->bindValue(':descricao', $descricao);
         $stmt->bindValue(':series_idseries', $series_idseries);
         $stmt->bindValue(':idpersonagens', $idpersonagens);
 
