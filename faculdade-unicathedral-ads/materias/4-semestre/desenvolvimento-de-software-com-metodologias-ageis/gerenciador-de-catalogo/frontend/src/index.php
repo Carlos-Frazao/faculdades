@@ -1,6 +1,10 @@
 <?php
 // 1. Conecta no banco (saindo do frontend e indo lá no backend buscar o arquivo)
+session_start();
 require_once '../../backend/src/config/conexao.php';
+
+$usuario_logado = isset($_SESSION['usuario_logado'], $_SESSION['id_usuario']) && $_SESSION['usuario_logado'] === true;
+$usuario_nome = $usuario_logado ? htmlspecialchars($_SESSION['usuario_nome']) : '';
 
 // 2. Captar filtros da URL (GET)
 $genero_filtro = $_GET['genero'] ?? '';
@@ -58,10 +62,19 @@ try {
     <link rel="stylesheet" href="./assets/css/style.css">
 </head>
 <body>
-    <header>
+    <header class="cabecalho-publico">
         <h1>Gerenciamento de Catálogo</h1>
+        <nav class="nav-conta" aria-label="Navegação de conta">
+            <?php if ($usuario_logado): ?>
+                <span class="nav-usuario">Olá, <strong><?php echo $usuario_nome; ?></strong></span>
+                <a href="../../backend/src/controllers/logout_usuario.php">Sair</a>
+            <?php else: ?>
+                <a href="login.php">Entrar</a>
+                <a href="cadastro.php">Criar conta</a>
+            <?php endif; ?>
+        </nav>
     </header>
-    
+
     <main class="container">
         <!-- Filtros de Busca -->
         <div class="filtros-container">
