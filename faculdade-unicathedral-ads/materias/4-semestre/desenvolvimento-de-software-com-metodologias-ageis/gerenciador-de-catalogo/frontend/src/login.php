@@ -41,8 +41,8 @@ if (!preg_match('/^detalhes\.php\?id=\d+$/', $voltar_para)) {
             <form action="../../backend/src/controllers/validar_login_usuario.php" method="POST" class="form-conta">
                 <input type="hidden" name="voltar_para" value="<?php echo htmlspecialchars($voltar_para); ?>">
 
-                <label for="login">Login</label>
-                <input type="text" id="login" name="login" maxlength="50" autocomplete="username" required autofocus>
+                <label for="login">Nome de usuário (Login)</label>
+                <input type="text" id="login" name="login" maxlength="50" autocomplete="username" placeholder="ex: joao123" required autofocus>
 
                 <label for="senha">Senha</label>
                 <input type="password" id="senha" name="senha" autocomplete="current-password" required>

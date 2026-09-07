@@ -34,9 +34,9 @@ $login_anterior = $_GET['login'] ?? '';
                 <label for="nome">Nome que aparecerá nos comentários</label>
                 <input type="text" id="nome" name="nome" maxlength="100" value="<?php echo htmlspecialchars($nome_anterior); ?>" autocomplete="name" required>
 
-                <label for="login">Login</label>
+                <label for="login">Nome de usuário (Login)</label>
                 <input type="text" id="login" name="login" maxlength="50" value="<?php echo htmlspecialchars($login_anterior); ?>" autocomplete="username" required>
-                <small>Não utilize espaços em branco.</small>
+                <small>Escolha um nome de usuário único, sem espaços em branco (ex: joao123).</small>
 
                 <label for="senha">Senha</label>
                 <input type="password" id="senha" name="senha" minlength="6" autocomplete="new-password" required>
