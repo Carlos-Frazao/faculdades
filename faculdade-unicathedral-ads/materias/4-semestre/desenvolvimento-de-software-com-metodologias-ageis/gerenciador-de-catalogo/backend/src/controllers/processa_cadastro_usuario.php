@@ -2,7 +2,7 @@
 require_once '../config/conexao.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../../frontend/src/cadastro.php');
+    header('Location: ../../../frontend/src/cadastro.php');
     exit;
 }
 
@@ -26,7 +26,7 @@ if ($nome === '' || $login === '' || $senha === '' || $confirmar_senha === '') {
 }
 
 if ($erro !== '') {
-    header('Location: ../../frontend/src/cadastro.php?erro=' . urlencode($erro));
+    header('Location: ../../../frontend/src/cadastro.php?erro=' . urlencode($erro));
     exit;
 }
 
@@ -40,7 +40,7 @@ try {
         ':tipo' => 'usuario',
     ]);
 
-    header('Location: ../../frontend/src/login.php?sucesso=' . urlencode('Conta criada. Entre para comentar e curtir.'));
+    header('Location: ../../../frontend/src/login.php?sucesso=' . urlencode('Conta criada. Entre para comentar e curtir.'));
     exit;
 } catch (PDOException $e) {
     if ($e->getCode() === '23505') {
@@ -49,7 +49,7 @@ try {
         $erro = 'Não foi possível criar sua conta agora.';
     }
 
-    header('Location: ../../frontend/src/cadastro.php?erro=' . urlencode($erro));
+    header('Location: ../../../frontend/src/cadastro.php?erro=' . urlencode($erro));
     exit;
 }
 ?>

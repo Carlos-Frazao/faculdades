@@ -3,14 +3,14 @@ require_once '../middlewares/verifica_usuario.php';
 require_once '../config/conexao.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../../frontend/src/index.php');
+    header('Location: ../../../frontend/src/index.php');
     exit;
 }
 
 $idseries = filter_input(INPUT_POST, 'series_idseries', FILTER_VALIDATE_INT);
 
 if (!$idseries) {
-    header('Location: ../../frontend/src/index.php');
+    header('Location: ../../../frontend/src/index.php');
     exit;
 }
 
@@ -19,7 +19,7 @@ try {
     $stmt_serie->execute([':id' => $idseries]);
 
     if (!$stmt_serie->fetch()) {
-        header('Location: ../../frontend/src/index.php');
+        header('Location: ../../../frontend/src/index.php');
         exit;
     }
 
@@ -46,15 +46,15 @@ try {
         ]);
     }
 
-    header("Location: ../../frontend/src/detalhes.php?id=$idseries#curtidas");
+    header("Location: ../../../frontend/src/detalhes.php?id=$idseries#curtidas");
     exit;
 } catch (PDOException $e) {
     if ($e->getCode() === '23505') {
-        header("Location: ../../frontend/src/detalhes.php?id=$idseries#curtidas");
+        header("Location: ../../../frontend/src/detalhes.php?id=$idseries#curtidas");
         exit;
     }
 
-    header("Location: ../../frontend/src/detalhes.php?id=$idseries&erro_curtida=" . urlencode('Não foi possível atualizar a curtida agora.'));
+    header("Location: ../../../frontend/src/detalhes.php?id=$idseries&erro_curtida=" . urlencode('Não foi possível atualizar a curtida agora.'));
     exit;
 }
 ?>
