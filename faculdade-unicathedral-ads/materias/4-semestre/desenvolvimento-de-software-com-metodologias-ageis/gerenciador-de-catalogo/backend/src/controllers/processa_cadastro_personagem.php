@@ -10,6 +10,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     $nome = trim($_POST['nome']);
     $url_foto = trim($_POST['url_foto']);
+    $descricao = trim($_POST['descricao'] ?? '');
     $series_idseries = $_POST['series_idseries'];
 
     // Validação básica
@@ -18,13 +19,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     try {
-        $sql = "INSERT INTO personagens (nome, url_foto, series_idseries)
-                VALUES (:nome, :url_foto, :series_idseries)";
+        $sql = "INSERT INTO personagens (nome, url_foto, descricao, series_idseries)
+                VALUES (:nome, :url_foto, :descricao, :series_idseries)";
 
         $stmt = $pdo->prepare($sql);
 
         $stmt->bindValue(':nome', $nome);
         $stmt->bindValue(':url_foto', $url_foto);
+        $stmt->bindValue(':descricao', $descricao);
         $stmt->bindValue(':series_idseries', $series_idseries);
 
         $stmt->execute();
