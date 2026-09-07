@@ -337,7 +337,111 @@ footer {
     margin-top: 25px;
 }
 
+/* Filtros de Busca */
+.filtros-container {
+    max-width: 1200px;
+    margin: 0 auto 30px auto;
+    padding: 0 20px;
+}
+
+.filtro-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-end;
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.filtro-group {
+    flex: 1;
+    min-width: 150px;
+}
+
+.filtro-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #555;
+}
+
+.filtro-select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    background-color: #fafafa;
+    transition: border-color 0.2s;
+}
+
+.filtro-select:focus {
+    border-color: #3583f8;
+    outline: none;
+    background-color: #fff;
+}
+
+.filtro-botoes {
+    display: flex;
+    gap: 10px;
+    flex: 0 0 auto;
+    min-width: 160px;
+}
+
+.btn-filtrar,
+.btn-limpar {
+    flex: 1;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-filtrar {
+    background-color: #3583f8;
+    color: white;
+}
+
+.btn-filtrar:hover {
+    background-color: #2566c7;
+}
+
+.btn-limpar {
+    background-color: #6c757d;
+    color: white;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-limpar:hover {
+    background-color: #5a6268;
+}
+
 @media (max-width: 768px) {
+    .filtro-form {
+        flex-direction: column;
+    }
+
+    .filtro-botoes {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .btn-filtrar,
+    .btn-limpar {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .serie-hero {
     .serie-hero {
         flex-direction: column;
         align-items: center;
