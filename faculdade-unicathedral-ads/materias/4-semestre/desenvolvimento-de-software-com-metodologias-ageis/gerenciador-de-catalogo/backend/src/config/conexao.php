@@ -1,23 +1,31 @@
 <?php
-// Configurações do banco de dados (PostgreSQL local)
-$host = 'aws-0-us-west-2.pooler.supabase.com';
-$port = '6543';           // Porta padrão do PostgreSQL
-$dbname = 'postgres'; // Nome do banco de dados que você criou no supabase
-$usuario = 'postgres.ljtlkeybkqoxhmtggzzf';    // Usuário padrão do PostgreSQL
-$senha = 'Frazao_0200';              // Defina a senha que você configurou no supabase
+// Configurações de conexão PostgreSQL/Supabase.
+// As credenciais locais ficam no arquivo .env, ignorado pelo Git.
+
+$arquivo_env = dirname(__DIR__, 3) . '/.env';
+
+if (!file_exists($arquivo_env)) {
+    die('Arquivo .env não encontrado. Copie .env.example para .env e preencha as credenciais do banco.');
+}
+
+$configuracoes = parse_ini_file($arquivo_env);
+
+$host = $configuracoes['DB_HOST'] ?? '';
+$port = $configuracoes['DB_PORT'] ?? '';
+$dbname = $configuracoes['DB_NAME'] ?? '';
+$usuario = $configuracoes['DB_USER'] ?? '';
+$senha = $configuracoes['DB_PASSWORD'] ?? '';
+
+if ($host === '' || $port === '' || $dbname === '' || $usuario === '' || $senha === '') {
+    die('Configure todas as variáveis DB_* no arquivo .env.');
+}
 
 try {
-    // Cria a conexão PDO com PostgreSQL
     $pdo = new PDO("pgsql:host=$host;port=$port;dbname=$dbname", $usuario, $senha);
-
-    // Configura o PDO para avisar se der algum erro no SQL
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-    // Configura o charset para UTF-8
+    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     $pdo->exec("SET client_encoding TO 'UTF8'");
-
 } catch (PDOException $e) {
-    // Se der erro, para tudo e avisa
-    die("Erro ao conectar com o banco de dados: " . $e->getMessage());
+    die('Erro ao conectar com o banco de dados. Verifique as configurações do .env.');
 }
 ?>
