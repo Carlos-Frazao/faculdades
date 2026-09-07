@@ -5,7 +5,7 @@
 $arquivo_env = dirname(__DIR__, 3) . '/.env';
 
 if (!file_exists($arquivo_env)) {
-    die('Arquivo .env não encontrado. Copie .env.example para .env e preencha as credenciais do banco.');
+    die('Arquivo .env não encontrado no caminho: ' . $arquivo_env . '<br>Copie .env.example para .env e preencha as credenciais do banco.');
 }
 
 $configuracoes = parse_ini_file($arquivo_env);
