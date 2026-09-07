@@ -56,6 +56,9 @@ try {
             <div class="serie-info">
                 <div>
                     <h1><?php echo htmlspecialchars($serie['titulo']); ?></h1>
+                    <?php if (!empty($serie['genero'])): ?>
+                        <span class="serie-badge"><?php echo htmlspecialchars($serie['genero']); ?></span>
+                    <?php endif; ?>
                     <span class="serie-badge">Ano: <?php echo htmlspecialchars($serie['ano_lancamento']); ?></span>
                     <p class="serie-descricao"><?php echo nl2br(htmlspecialchars($serie['descricao'])); ?></p>
                 </div>
