@@ -8,14 +8,14 @@
 ## O que falta ainda
 
 - [x] Inserir séries e filmes
-- [ ] Inserir personagens
-- [ ] Editar personagens
-- [ ] Excluir personagens
+- [x] Inserir personagens
+- [x] Editar personagens
+- [x] Excluir personagens
 
     RF:
         Interface Pública:
             RF01✅ – Consultar Catálogo de Séries: O sistema deve permitir que qualquer visitante visualize a listagem de todas as séries televisivas registadas na base de dados.
-            RF02❌ – Visualizar Perfis de Personagens: O  sistema  deve  permitir  que  o  visitante aceda à página detalhada de uma série e visualize o elenco de personagens associado a essa obra. Atualmente o usuário só consegue ver as séries catalogadas.
+            RF02✅ – Visualizar Perfis de Personagens: O sistema deve permitir que o visitante aceda à página detalhada de uma série, visualize o elenco associado e clique em um personagem para consultar sua página pública com foto, série vinculada e descrição/história.
             RF03❌ – Filtrar Série/Filme: O sistema deve disponibilizar filtros na interface para que o visitante possa selecionar o estilo. É fácil colocar um filtro
             RF04❌  –  Adicionar  Comentário:  O  sistema  deve  permitir  que  o  visitante  publique comentários  em  texto  nas  páginas  detalhadas  das  séries  ou  filmes,  promovendo  a interação e a troca de opiniões sobre as obras registradas.
             RF05❌ – Adicionar Curtidas na Série/Filme: O sistema deve disponibilizar um recurso visual  interativo  (como  um  botão  de  "curtir")  para  que  o  visitante  possa  registrar  sua avaliação positiva, ajudando a quantificar a popularidade das obras no catálogo.
@@ -23,7 +23,7 @@
         Painel Restrito:
             RF06✅ – Autenticação de Utilizador: O  sistema  deve  exigir  um  nome  de  utilizador  e uma palavra-passe válidos para conceder acesso ao painel administrativo.
             RF07✅ – Gerir Séries (CRUD): O sistema deve permitir que o administrador insira novas séries, edite as informações de séries existentes e remova registros da base de dados.
-            RF08❌  –  Gerir  Personagens  (CRUD):  O  sistema  deve  permitir  que  o  administrador registre  novos  personagens  (vinculando-os  obrigatoriamente  a  uma  série  existente), atualize os seus dados (nome, descrição, afiliação, imagem) e os elimine do sistema.
+            RF08✅  –  Gerir  Personagens  (CRUD):  O  sistema  deve  permitir  que  o  administrador registre  novos  personagens  (vinculando-os  obrigatoriamente  a  uma  série  existente), atualize os seus dados (nome, descrição, afiliação, imagem) e os elimine do sistema.
             RF09✅  –  Encerramento  de  Sessão  (Logout):  O  sistema  deve  permitir  que  o administrador  termine  a  sua  sessão  em  segurança,  invalidando  o  acesso  ao  painel  sem uma nova autenticação.
     RNF:
         RNF01✅ – Ambiente de Execução (Tecnologia): O sistema deve ser desenvolvido para ambiente Web, utilizando as tecnologias HTML5, CSS3 e JavaScript para o front-end e a linguagem PHP para o processamento no back-end.
