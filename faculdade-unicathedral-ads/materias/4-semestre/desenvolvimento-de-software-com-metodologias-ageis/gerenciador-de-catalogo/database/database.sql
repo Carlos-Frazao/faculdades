@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS series (
   titulo VARCHAR(100) NOT NULL,
   descricao VARCHAR(150) NOT NULL,     -- TEXT(150) no MySQL vira VARCHAR(150)
   ano_lancamento INT NOT NULL,
+  genero VARCHAR(50),                  -- Gênero da série/filme (Ação, Comédia, etc.)
   url_capa VARCHAR(255)
 );
 
