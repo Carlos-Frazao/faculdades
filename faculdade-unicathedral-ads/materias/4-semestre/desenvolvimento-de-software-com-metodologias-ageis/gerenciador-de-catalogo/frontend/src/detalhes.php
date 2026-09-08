@@ -58,7 +58,7 @@ try {
         "SELECT c.idcomentarios, c.conteudo, c.data_criacao, u.nome AS autor
          FROM comentarios c
          JOIN usuarios u ON c.idusuarios_autor = u.idusuarios
-         WHERE c.series_idseries = :id
+         WHERE c.series_idseries = :id AND (c.oculto = FALSE OR c.oculto IS NULL)
          ORDER BY c.data_criacao DESC"
     );
     $stmt_comentarios->execute([':id' => $idseries]);
