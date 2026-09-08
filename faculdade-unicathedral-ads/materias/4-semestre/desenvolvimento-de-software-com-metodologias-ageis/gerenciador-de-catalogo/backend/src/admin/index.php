@@ -62,6 +62,8 @@ $curtidas_admin = $stmt_curtidas->fetchAll(PDO::FETCH_ASSOC);
                 <select name="tipo_cadastro" id="tipo_cadastro" onchange="alternarFormulario()">
                     <option value="serie">Filme/Série</option>
                     <option value="personagem">Personagem</option>
+                    <option value="comentarios">Comentários (Moderação)</option>
+                    <option value="curtidas">Estatísticas de Curtidas</option>
                 </select>
 
                 <hr>
@@ -129,7 +131,9 @@ $curtidas_admin = $stmt_curtidas->fetchAll(PDO::FETCH_ASSOC);
                     </select>
                 </div>
 
-                <button type="submit">Salvar no Banco de Dados</button>
+                <div id="submit_button_wrapper">
+                    <button type="submit">Salvar no Banco de Dados</button>
+                </div>
 
             </form>
 
