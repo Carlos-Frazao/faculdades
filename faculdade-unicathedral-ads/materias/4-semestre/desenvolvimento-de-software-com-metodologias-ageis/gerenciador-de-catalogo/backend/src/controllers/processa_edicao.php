@@ -13,23 +13,26 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $titulo         = $_POST['titulo'];
     $descricao      = $_POST['descricao'];
     $ano_lancamento = $_POST['ano_lancamento'];
+    $genero         = $_POST['genero'];
     $url_capa       = $_POST['url_capa'];
 
     try {
         // Comando SQL para ATUALIZAR (Update) a série específica usando a chave primária
-        $sql = "UPDATE series 
-                SET titulo = :titulo, 
-                    descricao = :descricao, 
-                    ano_lancamento = :ano_lancamento, 
-                    url_capa = :url_capa 
+        $sql = "UPDATE series
+                SET titulo = :titulo,
+                    descricao = :descricao,
+                    ano_lancamento = :ano_lancamento,
+                    genero = :genero,
+                    url_capa = :url_capa
                 WHERE idseries = :idseries";
-        
+
         $stmt = $pdo->prepare($sql);
 
         // Trocando as chaves de segurança (:) pelos novos dados
         $stmt->bindValue(':titulo', $titulo);
         $stmt->bindValue(':descricao', $descricao);
         $stmt->bindValue(':ano_lancamento', $ano_lancamento);
+        $stmt->bindValue(':genero', $genero);
         $stmt->bindValue(':url_capa', $url_capa);
         $stmt->bindValue(':idseries', $idseries);
 

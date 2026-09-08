@@ -17,19 +17,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $titulo         = trim($_POST['titulo'] ?? '');
             $descricao      = trim($_POST['descricao'] ?? '');
             $ano_lancamento = $_POST['ano_lancamento'] ?? null;
+            $genero         = trim($_POST['genero'] ?? '');
             $url_capa       = trim($_POST['url_capa'] ?? '');
 
             if (empty($titulo) || empty($ano_lancamento)) {
                 throw new Exception("Título e Ano de Lançamento são obrigatórios.");
             }
 
-            $sql = "INSERT INTO series (titulo, descricao, ano_lancamento, url_capa)
-                    VALUES (:titulo, :descricao, :ano_lancamento, :url_capa)";
+            $sql = "INSERT INTO series (titulo, descricao, ano_lancamento, genero, url_capa)
+                    VALUES (:titulo, :descricao, :ano_lancamento, :genero, :url_capa)";
 
             $stmt = $pdo->prepare($sql);
             $stmt->bindValue(':titulo', $titulo);
             $stmt->bindValue(':descricao', $descricao);
             $stmt->bindValue(':ano_lancamento', $ano_lancamento);
+            $stmt->bindValue(':genero', $genero);
             $stmt->bindValue(':url_capa', $url_capa);
 
             $stmt->execute();

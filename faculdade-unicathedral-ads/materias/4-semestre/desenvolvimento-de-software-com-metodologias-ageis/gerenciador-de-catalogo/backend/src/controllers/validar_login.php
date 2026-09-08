@@ -14,7 +14,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     try {
         // Prepara a consulta (isso evita ataques de SQL Injection!)
-        $sql = "SELECT idusuarios, login, senha FROM usuarios WHERE login = :login LIMIT 1";
+        $sql = "SELECT idusuarios, login, senha
+                FROM usuarios
+                WHERE login = :login AND tipo = 'admin'
+                LIMIT 1";
         $stmt = $pdo->prepare($sql);
         $stmt->bindParam(':login', $login_digitado);
         $stmt->execute();
@@ -24,7 +27,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         // Verifica se achou o usuário E se a senha bate com a criptografia do banco
         if ($usuario && password_verify($senha_digitada, $usuario['senha'])) {
             
-            // Sucesso! Cria a sessão e manda pro painel
+            // Sucesso! Cria a sessão administrativa e manda pro painel
+            session_regenerate_id(true);
             $_SESSION['admin_logado'] = true;
             $_SESSION['id_admin'] = $usuario['idusuarios'];
             

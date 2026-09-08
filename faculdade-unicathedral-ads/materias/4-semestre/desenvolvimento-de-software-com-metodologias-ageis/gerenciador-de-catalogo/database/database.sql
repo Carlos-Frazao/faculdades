@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS series (
   titulo VARCHAR(100) NOT NULL,
   descricao VARCHAR(150) NOT NULL,     -- TEXT(150) no MySQL vira VARCHAR(150)
   ano_lancamento INT NOT NULL,
+  genero VARCHAR(50),                  -- Gênero da série/filme (Ação, Comédia, etc.)
   url_capa VARCHAR(255)
 );
 
@@ -39,6 +40,7 @@ CREATE TABLE IF NOT EXISTS personagens (
   idpersonagens SERIAL PRIMARY KEY,
   nome VARCHAR(100) NOT NULL,
   url_foto VARCHAR(500),
+  descricao TEXT,
   series_idseries INT NOT NULL,
   CONSTRAINT fk_personagens_series
     FOREIGN KEY (series_idseries)

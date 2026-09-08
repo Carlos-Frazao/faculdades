@@ -1,23 +1,40 @@
 <?php
-// Configurações do banco de dados (PostgreSQL local)
-$host = 'aws-0-us-west-2.pooler.supabase.com';
-$port = '6543';           // Porta padrão do PostgreSQL
-$dbname = 'postgres'; // Nome do banco de dados que você criou no supabase
-$usuario = 'postgres.ljtlkeybkqoxhmtggzzf';    // Usuário padrão do PostgreSQL
-$senha = 'Frazao_0200';              // Defina a senha que você configurou no supabase
+// Configurações de conexão PostgreSQL/Supabase.
+// As credenciais podem vir de um arquivo .env (uso local) ou de variáveis de ambiente do sistema (Render, Heroku, etc).
+
+$arquivo_env = dirname(__DIR__, 3) . '/.env';
+
+$configuracoes = [];
+
+// Se o arquivo .env existir (normalmente no seu ambiente local), lemos ele
+if (file_exists($arquivo_env)) {
+    $configuracoes = parse_ini_file($arquivo_env);
+}
+
+// Para cada variável, tentamos pegar primeiro do .env. Se não tiver, tentamos variáveis de ambiente do servidor (getenv)
+$host = $configuracoes['DB_HOST'] ?? getenv('DB_HOST');
+$port = $configuracoes['DB_PORT'] ?? getenv('DB_PORT');
+$dbname = $configuracoes['DB_NAME'] ?? getenv('DB_NAME');
+$usuario = $configuracoes['DB_USER'] ?? getenv('DB_USER');
+$senha = $configuracoes['DB_PASSWORD'] ?? getenv('DB_PASSWORD');
+
+// Limpeza das variaveis caso o getenv retorne false
+$host = $host ?: '';
+$port = $port ?: '';
+$dbname = $dbname ?: '';
+$usuario = $usuario ?: '';
+$senha = $senha ?: '';
+
+if ($host === '' || $port === '' || $dbname === '' || $usuario === '' || $senha === '') {
+    die('Erro: Configurações do Banco de Dados estão vazias. Configure o arquivo .env (local) ou as Environment Variables no Render/Hospedagem.');
+}
 
 try {
-    // Cria a conexão PDO com PostgreSQL
     $pdo = new PDO("pgsql:host=$host;port=$port;dbname=$dbname", $usuario, $senha);
-
-    // Configura o PDO para avisar se der algum erro no SQL
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-    // Configura o charset para UTF-8
+    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     $pdo->exec("SET client_encoding TO 'UTF8'");
-
 } catch (PDOException $e) {
-    // Se der erro, para tudo e avisa
-    die("Erro ao conectar com o banco de dados: " . $e->getMessage());
+    die('Erro ao conectar com o banco de dados: ' . $e->getMessage());
 }
 ?>

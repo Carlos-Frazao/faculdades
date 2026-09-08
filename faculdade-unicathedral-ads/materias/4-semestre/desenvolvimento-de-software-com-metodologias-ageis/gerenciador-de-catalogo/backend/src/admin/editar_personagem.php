@@ -34,20 +34,9 @@ if (isset($_GET['id'])) {
 <head>
     <meta charset="UTF-8">
     <title>Editar Personagem</title>
-    <!-- Reaproveitando o CSS enxuto da tela de editar_serie.php -->
-    <style>
-        body { background-color: #899bdd; font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .form-container { background-color: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
-        .form-container h2 { text-align: center; color: #333; margin-top: 0; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
-        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-        .btn-salvar { width: 100%; padding: 12px; background-color: #333; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; transition: 0.3s; }
-        .btn-salvar:hover { background-color: #555; }
-        .btn-voltar { display: block; text-align: center; margin-top: 15px; text-decoration: none; color: #3583f8; font-weight: bold; }
-    </style>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
+<body class="pagina-editar-personagem">
 
 <div class="form-container">
     <h2>✏️ Editar Personagem</h2>
@@ -65,6 +54,11 @@ if (isset($_GET['id'])) {
         <div class="form-group">
             <label>URL da Foto (opcional):</label>
             <input type="text" name="url_foto" value="<?php echo htmlspecialchars($personagem['url_foto'] ?? ''); ?>">
+        </div>
+
+        <div class="form-group">
+            <label>Descrição / História do Personagem:</label>
+            <textarea name="descricao" rows="4"><?php echo htmlspecialchars($personagem['descricao'] ?? ''); ?></textarea>
         </div>
 
         <div class="form-group">

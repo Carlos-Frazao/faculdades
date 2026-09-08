@@ -26,9 +26,6 @@ $personagens_cadastrados = $stmt_personagens->fetchAll(PDO::FETCH_ASSOC);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerenciar Personagens - Painel Admin</title>
     <link rel="stylesheet" href="assets/css/style.css">
-    <style>
-        /* CSS movido para assets/css/style.css */
-    </style>
 </head>
 <body>
 
@@ -44,7 +41,7 @@ $personagens_cadastrados = $stmt_personagens->fetchAll(PDO::FETCH_ASSOC);
         <section class="card">
 
             <h2>Cadastrar Novo Personagem</h2>
-            <p style="color: #666; margin-bottom: 20px;">
+            <p class="texto-ajuda">
                 Lembre-se: todo personagem precisa estar vinculado a uma série existente.
             </p>
 
@@ -55,6 +52,9 @@ $personagens_cadastrados = $stmt_personagens->fetchAll(PDO::FETCH_ASSOC);
 
                 <label for="url_foto">URL da Foto do Personagem:</label>
                 <input type="text" name="url_foto" id="url_foto" placeholder="https://exemplo.com/foto.jpg">
+
+                <label for="descricao">Descrição / História do Personagem:</label>
+                <textarea name="descricao" id="descricao" rows="4" placeholder="Escreva um pouco sobre a história e o papel do personagem na série..."></textarea>
 
                 <label for="series_idseries">Vincular à Série:</label>
                 <select name="series_idseries" id="series_idseries" required>
@@ -91,12 +91,11 @@ $personagens_cadastrados = $stmt_personagens->fetchAll(PDO::FETCH_ASSOC);
                                     <td><?php echo htmlspecialchars($personagem['idpersonagens']); ?></td>
                                     <td>
                                         <?php if (!empty($personagem['url_foto'])): ?>
-                                            <img src="<?php echo htmlspecialchars($personagem['url_foto']); ?>"
+                                            <img class="personagem-miniatura" src="<?php echo htmlspecialchars($personagem['url_foto']); ?>"
                                                  width="50"
-                                                 style="border-radius: 4px;"
                                                  alt="Foto">
                                         <?php else: ?>
-                                            <span style="color: #999;">👤</span>
+                                            <span class="personagem-sem-foto">👤</span>
                                         <?php endif; ?>
                                     </td>
                                     <td><?php echo htmlspecialchars($personagem['nome']); ?></td>
@@ -112,7 +111,7 @@ $personagens_cadastrados = $stmt_personagens->fetchAll(PDO::FETCH_ASSOC);
                             <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="5" style="text-align: center; padding: 20px;">Nenhum personagem cadastrado.</td>
+                                <td colspan="5" class="tabela-vazia">Nenhum personagem cadastrado.</td>
                             </tr>
                         <?php endif; ?>
                     </tbody>
