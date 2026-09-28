@@ -3,10 +3,12 @@ import java.util.List;
 
 // Classe Abstrata base
 abstract class Dispositivo {
+    // Atributos comuns a todos os dispositivos
     protected String marca;
     protected String modelo;
     protected boolean ligado;
 
+    // Construtor
     public Dispositivo(String marca, String modelo) {
         this.marca = marca;
         this.modelo = modelo;
@@ -33,7 +35,7 @@ class Televisao extends Dispositivo {
     @Override
     public void ligar() {
         this.ligado = true;
-        System.out.println("A Televisão " + getIdentificacao() + " ligou o ecrã.");
+        System.out.println("A Televisão " + getIdentificacao() + " ligou a telas.");
     }
 
     @Override
@@ -144,6 +146,33 @@ class CaixaSom extends Dispositivo {
     }
 }
 
+// Classe Projetor
+class Projetor extends Dispositivo {
+    public Projetor(String marca, String modelo) {
+        super(marca, modelo);
+    }
+
+    // Ligando o Projetor
+    @Override 
+    public void ligar() {
+        this.ligado = true;
+        System.out.println("Ligando o projetor");
+    }
+
+    // Desligando Projetor
+    @Override
+    public void desligar() {
+        this.ligado = false;
+        System.out.println("Desligando projetor " + getIdentificacao() + " desligou o vídeo.");
+    }
+    
+    // Execultando as função
+    @Override
+    public void executarFuncao() {
+        if (ligado) System.out.println("Iniciando filme na parede");
+    }
+}
+
 // Classe Principal
 public class Main {
     public static void main(String[] args) {
@@ -155,6 +184,8 @@ public class Main {
         meusDispositivos.add(new Celular("Apple", "iPhone 15"));
         meusDispositivos.add(new Console("Sony", "PlayStation 5"));
         meusDispositivos.add(new CaixaSom("JBL", "Flip 6"));
+        // Ptojetot
+        meusDispositivos.add(new Projetor("LG", "Intelbras"));
 
         System.out.println("--- LIGANDO TODOS OS DISPOSITIVOS ---");
         for (Dispositivo d : meusDispositivos) {
