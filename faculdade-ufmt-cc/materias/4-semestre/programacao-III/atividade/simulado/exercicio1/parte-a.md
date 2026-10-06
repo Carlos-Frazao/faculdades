@@ -1,0 +1,4 @@
+### Parte A (Discursiva):
+
+
+A Java Virtual Machine (JVM) atua como uma camada de abstração entre o código compilado e o sistema operacional/hardware subjacente. Na plataforma Java, o código-fonte (.java) não é compilado diretamente para código de máquina específico de um processador, mas sim para um código intermediário chamado bytecode (.class). A JVM interpreta ou compila just-in-time (JIT) esse bytecode para as instruções nativas da arquitetura onde está sendo executada. Isso garante a independência de hardware (Write Once, Run Anywhere), pois o mesmo arquivo .class roda em qualquer dispositivo que possua uma implementação de JVM compatível, sem necessidade de recompilação.
