@@ -50,6 +50,9 @@ $personagens_cadastrados = $stmt_personagens->fetchAll(PDO::FETCH_ASSOC);
                 <label for="nome">Nome do Personagem:</label>
                 <input type="text" name="nome" id="nome" placeholder="Ex: Walter White" required>
 
+                <label for="sinopse">Sinopse do Personagem:</label>
+                <input type="text" name="sinopse" id="sinopse" placeholder="Informe a sinopse"required>
+
                 <label for="url_foto">URL da Foto do Personagem:</label>
                 <input type="text" name="url_foto" id="url_foto" placeholder="https://exemplo.com/foto.jpg">
 
