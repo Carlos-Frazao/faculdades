@@ -44,7 +44,7 @@ if (!preg_match('/^detalhes\.php\?id=\d+$/', $voltar_para)) {
                 <input type="text" id="login" name="login" maxlength="50" autocomplete="username" placeholder="Insira seu email" required autofocus>
 
                 <label for="senha">Senha</label>
-                <input type="password" id="senha" name="senha" autocomplete="current-password" required>
+                <input type="password" id="senha" name="senha" autocomplete="current-password" placeholder="Insira sua senha" required>
 
                 <button type="submit" class="btn-principal">Entrar</button></br>
             </form>
