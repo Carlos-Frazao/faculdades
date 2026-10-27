@@ -13,7 +13,7 @@
 /* Estilos para o corpo da página */
 body {
     background-color: #0d0d0e;
-    color: #333;
+    color: #f3efef;
 }
 
 /* Header e Navegação (Barra Superior)*/
@@ -21,14 +21,14 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: #3583f8;
+    background-color: rgba(255,255,255,0.2);
     padding: 15px 30px;
     box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
 
 /* Título do cabeçalho */
 .cabecalho-publico h1 {
-    color: #ffffff;
+    color: #080808;
     font-size: 1.5rem;
     margin: 0;
 }
@@ -43,7 +43,7 @@ body {
     display: flex;
     gap: 15px;
     align-items: center;
-    background-color: #3583f8; /* Fundo escuro conforme a imagem */
+    background-color: rgba(255,255,255,0.2); /* Fundo escuro conforme a imagem */
     padding: 10px 15px;
 }
 
@@ -75,7 +75,7 @@ body {
     max-width: 450px;
     margin: 40px auto;
     padding: 40px;
-    background: #ffffff;
+    background: rgba(255,255,255,0.2);
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
@@ -83,19 +83,19 @@ body {
 /* Tipografia do Card */
 .conta-sobretitulo {
     font-size: 0.9rem;
-    color: #666;
+    color: #faf6f6;
     margin-bottom: 5px;
 }
 
 #titulo-login {
-    color: #222;
+    color: #fcf9f9;
     margin-bottom: 10px;
     font-size: 1.8rem;
 }
 
 .conta-explicacao {
     font-size: 0.95rem;
-    color: #444;
+    color: #f8f5f5;
     margin-bottom: 25px;
 }
 
