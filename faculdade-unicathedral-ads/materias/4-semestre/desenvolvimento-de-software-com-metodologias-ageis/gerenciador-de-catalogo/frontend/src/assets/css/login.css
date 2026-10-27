@@ -33,9 +33,12 @@ body {
     margin: 0;
 }
 
+/* Gerenciamento de Catálogo */
 .cabecalho-publico h1 a {
     color: #ffffff;
     text-decoration: none;
+    display: inline-block;
+    transition: transform 0.2s ease;
 }
 
 /* Caixa do menu */
