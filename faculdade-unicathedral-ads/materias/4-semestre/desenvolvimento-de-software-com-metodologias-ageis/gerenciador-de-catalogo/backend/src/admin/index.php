@@ -119,7 +119,7 @@ $curtidas_admin = $stmt_curtidas->fetchAll(PDO::FETCH_ASSOC);
 
                     <label for="sinopse">Sinopse do Personagem:</label>
                     <input type="text" name="descricao" id="descricao" placeholder="Informe a sinopse">
-
+                    
                     <label>URL da Foto:</label>
                     <input type="text" name="url_foto_personagem" id="url_foto_personagem">
 
