@@ -18,9 +18,8 @@ if (!preg_match('/^detalhes\.php\?id=\d+$/', $voltar_para)) {
 </head>
 <body>
     <header class="cabecalho-publico">
-        <h1>Gerenciamento de Catálogo</h1>
+        <h1><a href="index.php">Gerenciamento de Catálogo</a></h1>
         <nav class="nav-conta" aria-label="Navegação de conta">
-            <a href="index.php">Catálogo</a>
             <a href="cadastro.php">Criar conta</a>
         </nav>
     </header>
