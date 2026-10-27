@@ -6,3 +6,47 @@
     font-family: Arial, sans-serif;
 }
 
+/* Estilos específicos para a página de login */
+body {
+    background-color: #0d0d0e; /* Um cinza super claro e minimalista */
+    color: #333;
+}
+
+header {
+    background-color: #3583f8;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1); /* Sombreado leve */
+    margin-bottom: 0px;
+}
+nav {
+    background-color: #0d0d0e;
+    padding: 10px 0;
+    text-align: center;
+    margin-bottom: 30px;
+    
+}
+
+nav ul {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    
+}
+
+nav a {
+    text-decoration: none;
+    color: #fff;
+    font-weight: bold;
+    transition: color 0.3s ease;
+    color: #333;
+}
+
+.container {
+    max-width: 1200px; /* Limita a largura máxima da tela */
+    margin: 40px auto 0 auto; /* O 40px empurra para baixo, o auto centraliza */
+    padding: 0 20px;
+}
