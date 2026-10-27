@@ -26,9 +26,11 @@ if (!preg_match('/^detalhes\.php\?id=\d+$/', $voltar_para)) {
 
     <main class="pagina-conta">
         <section class="card-conta" aria-labelledby="titulo-login">
-            <p class="conta-sobretitulo">Conta pública</p>
-            <h2 id="titulo-login">Entre na sua conta</h2>
+            <p class="conta-sobretitulo">Conta pública</p></br>
+            <h2 id="titulo-login">Entre na sua conta</h2></br>
+
             <p class="conta-explicacao">Use sua conta para comentar e curtir no catálogo.</p>
+
 
             <?php if ($erro !== ''): ?>
                 <p class="mensagem mensagem-erro" role="alert"><?php echo htmlspecialchars($erro); ?></p>
