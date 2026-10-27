@@ -132,7 +132,7 @@ try {
                 }
             } else {
                 // Se o banco estiver vazio, mostra um aviso amigável
-                echo "<p style='color: white;'>Nenhuma série cadastrada ainda. Vá no painel admin para adicionar!</p>";
+                echo "<p style='color: white;'>Nenhuma série cadastrada ainda.</p>";
             }
             ?>
         </div>
