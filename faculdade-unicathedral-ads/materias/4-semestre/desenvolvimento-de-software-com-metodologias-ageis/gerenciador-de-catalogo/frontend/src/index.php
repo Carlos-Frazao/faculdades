@@ -141,8 +141,7 @@ try {
     <footer>
         <p>© 2026</p>
         <a href="https://github.com/Carlos-Frazao" target="_blank" rel="noopener noreferrer" class="github-link">
-            <img src="./components/github-mark/github-mark-white.png" alt="GitHub Logo" class="github-logo">
-            <span>Repositório do projeto</span>
+            <img src="./components/ico/ico-github-logo.jpg" alt="GitHub Logo" class="github-logo">
         </a>
     </footer>
 </body>
