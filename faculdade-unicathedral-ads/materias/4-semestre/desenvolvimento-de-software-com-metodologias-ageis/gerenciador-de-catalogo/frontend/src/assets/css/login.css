@@ -41,6 +41,10 @@ body {
     transition: transform 0.2s ease;
 }
 
+.cabecalho-publico h1 a:hover {
+    transform: translateY(-4px);
+}
+
 /* Caixa do menu */
 .nav-conta {
     display: flex;
