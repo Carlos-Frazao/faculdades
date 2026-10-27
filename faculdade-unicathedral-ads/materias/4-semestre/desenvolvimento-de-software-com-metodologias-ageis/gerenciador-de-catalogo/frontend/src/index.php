@@ -139,7 +139,11 @@ try {
     </main>
 
     <footer>
-        <p>Catálogo desenvolvido para o projeto ksksksk</p>
+        <p>© 2026</p>
+        <a href="https://github.com/Carlos-Frazao" target="_blank" rel="noopener noreferrer" class="github-link">
+            <img src="./components/github-mark/github-mark-white.png" alt="GitHub Logo" class="github-logo">
+            <span>Repositório do projeto</span>
+        </a>
     </footer>
 </body>
 </html>
