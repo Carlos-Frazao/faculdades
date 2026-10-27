@@ -39,6 +39,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         } elseif ($tipo_cadastro === 'personagem') {
 
             $nome_personagem     = trim($_POST['nome_personagem'] ?? '');
+            $descricao_personagem = trim($_POST['descricao'] ?? '');
             $url_foto_personagem = trim($_POST['url_foto_personagem'] ?? '');
             $series_idseries     = $_POST['series_idseries'] ?? null;
 
@@ -46,11 +47,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 throw new Exception("Nome do personagem e a Série vinculada são obrigatórios.");
             }
 
-            $sql = "INSERT INTO personagens (nome, url_foto, series_idseries)
-                    VALUES (:nome, :url_foto, :series_idseries)";
+            $sql = "INSERT INTO personagens (nome, url_foto, series_idseries, descricao)
+                    VALUES (:nome, :url_foto, :series_idseries, :descricao)";
 
             $stmt = $pdo->prepare($sql);
             $stmt->bindValue(':nome', $nome_personagem);
+            $stmt->bindValue(':descricao', $descricao_personagem);
             $stmt->bindValue(':url_foto', $url_foto_personagem);
             $stmt->bindValue(':series_idseries', $series_idseries);
 
