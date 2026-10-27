@@ -50,7 +50,7 @@ body {
     display: flex;
     gap: 15px;
     align-items: center;
-    background-color: rgba(231, 16, 16, 0.2); /* Fundo escuro conforme a imagem */
+    background-color: rgba(255,255,255,0.2); /* Fundo escuro conforme a imagem */
     padding: 10px 15px;
 }
 
@@ -135,7 +135,7 @@ body {
 
 .form-conta label {
     font-weight: 600;
-    color: #444;
+    color: #faf8f8;
     font-size: 0.95rem;
     margin-bottom: -5px;
 }
