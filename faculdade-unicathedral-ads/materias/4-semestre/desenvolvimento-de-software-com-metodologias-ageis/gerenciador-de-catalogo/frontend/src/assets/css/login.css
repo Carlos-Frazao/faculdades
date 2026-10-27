@@ -7,6 +7,7 @@
 }
 
 /* Estilos específicos para a página de login */
+
 body {
     background-color: #0d0d0e; /* Um cinza super claro e minimalista */
     color: #333;
@@ -49,4 +50,50 @@ nav a {
     max-width: 1200px; /* Limita a largura máxima da tela */
     margin: 40px auto 0 auto; /* O 40px empurra para baixo, o auto centraliza */
     padding: 0 20px;
+}
+
+/* Estilos para o rodapé */
+footer {
+    display: block;
+    text-align: center;
+    padding: 20px;
+    margin-top: 25%;
+    background-color: #3583f8;
+    color: #0b0b0b;
+    font-size: 0.9rem;
+}
+
+/* Header público com navegação de conta */
+.cabecalho-publico {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #3583f8;
+    padding: 15px 30px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.cabecalho-publico h1 {
+    color: #ffffff;
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+.nav-conta {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.nav-conta a {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.nav-conta a:hover {
+    background-color: rgba(255,255,255,0.2);
 }
