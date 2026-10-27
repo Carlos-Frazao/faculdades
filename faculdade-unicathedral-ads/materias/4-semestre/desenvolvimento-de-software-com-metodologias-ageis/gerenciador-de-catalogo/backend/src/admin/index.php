@@ -118,8 +118,9 @@ $curtidas_admin = $stmt_curtidas->fetchAll(PDO::FETCH_ASSOC);
                     <input type="text" name="nome_personagem" id="nome_personagem">
 
                     <label for="sinopse">Sinopse do Personagem:</label>
-                    <input type="text" name="sinopse" id="sinopse" placeholder="Informe a sinopse">
-
+                    <input type="text" name="sinopse" id="dsinopse" placeholder="Informe a sinopse">
+                    <textarea name="descricao" rows="4"><?php echo htmlspecialchars($personagem['descricao'] ?? ''); ?></textarea>
+                                        
                     <label>URL da Foto:</label>
                     <input type="text" name="url_foto_personagem" id="url_foto_personagem">
 
