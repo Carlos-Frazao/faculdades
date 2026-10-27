@@ -14,6 +14,7 @@ if (!preg_match('/^detalhes\.php\?id=\d+$/', $voltar_para)) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Entrar - Catálogo</title>
     <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="icon" type="image/png" href="./components/icon/senha-de-login.png">
 </head>
 <body>
     <header class="cabecalho-publico">
@@ -28,10 +29,7 @@ if (!preg_match('/^detalhes\.php\?id=\d+$/', $voltar_para)) {
         <section class="card-conta" aria-labelledby="titulo-login">
             <p class="conta-sobretitulo">Conta pública</p></br>
             <h2 id="titulo-login">Entre na sua conta</h2></br>
-
-            <p class="conta-explicacao">Use sua conta para comentar e curtir no catálogo.</p>
-
-
+            <p class="conta-explicacao">Use sua conta para comentar e curtir no catálogo.</p></br>
             <?php if ($erro !== ''): ?>
                 <p class="mensagem mensagem-erro" role="alert"><?php echo htmlspecialchars($erro); ?></p>
             <?php endif; ?>
@@ -49,7 +47,7 @@ if (!preg_match('/^detalhes\.php\?id=\d+$/', $voltar_para)) {
                 <label for="senha">Senha</label>
                 <input type="password" id="senha" name="senha" autocomplete="current-password" required>
 
-                <button type="submit" class="btn-principal">Entrar</button>
+                <button type="submit" class="btn-principal">Entrar</button></br>
             </form>
 
             <p class="conta-rodape">Ainda não possui conta? <a href="cadastro.php">Crie uma agora</a>.</p>
