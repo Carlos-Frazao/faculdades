@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estúdio de Carrossel — Faculdades de Tecnologia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090A0F;
+            color: #F4F1EA;
+        }
+        .canvas-shadow {
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #12131A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2A2D3D;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3E435B;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-purple-500 selection:text-white">
+
+    <!-- Top Header / Controls -->
+    <header class="border-b border-white/10 bg-[#0D0E15]/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#8B5CF6] text-white flex items-center justify-center font-bold font-mono text-lg shadow-inner">
+                    🎓
+                </div>
+                <div>
+                    <h1 class="font-bold text-base tracking-tight text-white flex items-center gap-2">
+                        Carrossel Studio <span class="text-xs font-mono uppercase px-2 py-0.5 rounded bg-white/10 text-purple-300">Faculdades de TI</span>
+                    </h1>
+                    <p class="text-xs text-zinc-400">10 slides prontos em formato retrato do Instagram (1080×1350 px)</p>
+                </div>
+            </div>
+
+            <!-- Customization & Export Actions -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center bg-[#161822] border border-white/10 rounded-lg px-3 py-1.5 text-sm">
+                    <span class="text-zinc-400 text-xs font-mono mr-2">Seu @:</span>
+                    <input id="handleInput" type="text" value="@seu.perfil.tech" 
+                        class="bg-transparent text-white font-mono text-xs focus:outline-none w-36"
+                        placeholder="@seu.perfil" oninput="renderCanvas()">
+                </div>
+
+                <div class="flex items-center bg-[#161822] border border-white/10 rounded-lg p-1 text-xs font-medium">
+                    <button onclick="setTheme('editorial-light')" id="btn-theme-light" class="px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold">
+                        Editorial (Claro)
+                    </button>
+                    <button onclick="setTheme('neo-dark')" id="btn-theme-dark" class="px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white">
+                        Dev Dark
+                    </button>
+                </div>
+
+                <button onclick="downloadCurrentSlide()" class="flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white border border-white/10 text-xs font-semibold px-3.5 py-2 rounded-lg transition-all active:scale-95">
+                    <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    Baixar Slide <span id="btnSlideNum" class="font-mono">1</span>
+                </button>
+
+                <button onclick="downloadAllSlides()" id="btnDownloadAll" class="flex items-center gap-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition-all shadow-lg shadow-purple-500/20 active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span>Baixar Todos (10 PNGs)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col lg:flex-row items-center justify-center gap-8 max-w-7xl w-full mx-auto px-4 py-6">
+        
+        <div class="flex items-center justify-center gap-4 w-full lg:w-auto">
+            <button onclick="prevSlide()" class="p-3 rounded-full bg-[#161822] hover:bg-zinc-800 border border-white/10 text-white transition disabled:opacity-30" id="prevBtn" title="Slide Anterior">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+
+            <div class="relative group">
+                <canvas id="carouselCanvas" width="1080" height="1350" 
+                    class="w-[330px] sm:w-[400px] md:w-[432px] aspect-[4/5] rounded-xl canvas-shadow transition-transform duration-200">
+                </canvas>
+                <div class="absolute top-3 right-3 bg-black/75 backdrop-blur-md text-[11px] font-mono text-zinc-300 px-2.5 py-1 rounded-md border border-white/10 pointer-events-none">
+                    1080 × 1350 px
+                </div>
+            </div>
+
+            <button onclick="nextSlide()" class="p-3 rounded-full bg-[#161822] hover:bg-zinc-800 border border-white/10 text-white transition disabled:opacity-30" id="nextBtn" title="Próximo Slide">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="w-full lg:w-80 bg-[#12141D] border border-white/10 rounded-xl p-5 flex flex-col gap-4 self-stretch justify-between">
+            <div>
+                <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                    <span class="text-xs font-mono uppercase tracking-wider text-purple-400" id="inspectorTag">SLIDE 01 / 10</span>
+                    <span class="text-xs text-zinc-400 font-mono" id="inspectorType">Capa</span>
+                </div>
+
+                <h2 class="font-bold text-white text-base mb-1" id="inspectorTitle">Capa do Carrossel</h2>
+                <p class="text-xs text-zinc-400 leading-relaxed mb-4">
+                    Todos os textos e cores das faculdades são customizáveis.
+                </p>
+
+                <div id="editorFields" class="space-y-3 text-xs">
+                    <!-- Gerado dinamicamente -->
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-white/10 flex flex-col gap-2">
+                <div class="text-[11px] text-zinc-400 flex items-center justify-between">
+                    <span>Navegue pelas setas <kbd class="px-1.5 py-0.5 bg-black/50 rounded border border-white/10 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 bg-black/50 rounded border border-white/10 font-mono">→</kbd></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Thumbnail Navigation Bar -->
+    <footer class="bg-[#0D0E15] border-t border-white/10 py-3 px-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-start md:justify-center gap-2.5 overflow-x-auto pb-1" id="slideThumbnails">
+            <!-- Gerado dinamicamente -->
+        </div>
+    </footer>
+
+    <script>
+        const slidesData = [
+            {
+                id: 1, type: 'cover', badge: 'CARREIRA & FACULDADE',
+                title: 'Quer trabalhar com tecnologia, mas não *sabe qual faculdade fazer?*',
+                subtitle: 'Descubra 8 cursos da área de tecnologia e entenda a diferença prática entre eles.',
+                accent: '#FF5E2C', visualType: 'cover_faculdades'
+            },
+            {
+                id: 2, type: 'course', num: '01', tag: 'DESENVOLVIMENTO',
+                title: 'Análise e Desenvolvimento de Sistemas (ADS)',
+                foco: 'Desenvolver e manter sistemas e aplicações de forma prática e rápida.',
+                aprende: 'Programação, banco de dados, engenharia de software e análise de sistemas.',
+                combina: 'Gosta de criar aplicativos, sites, sistemas e resolver problemas usando código.',
+                accent: '#3B82F6', visualType: 'course_ads'
+            },
+            {
+                id: 3, type: 'course', num: '02', tag: 'FUNDAMENTOS',
+                title: 'Ciência da Computação',
+                foco: 'Entender os fundamentos da computação e desenvolver soluções computacionais.',
+                aprende: 'Algoritmos, programação, estruturas de dados, matemática e teoria da computação.',
+                combina: 'Gosta de programação, lógica, resolução de problemas complexos e pesquisa.',
+                accent: '#8B5CF6', visualType: 'course_cc'
+            },
+            {
+                id: 4, type: 'course', num: '03', tag: 'QUALIDADE E ARQUITETURA',
+                title: 'Engenharia de Software',
+                foco: 'Planejar, construir, testar e manter softwares em escala com qualidade.',
+                aprende: 'Arquitetura de software, testes, requisitos, processos de desenvolvimento.',
+                combina: 'Quer criar sistemas robustos e participar de todas as etapas de vida de um software.',
+                accent: '#10B981', visualType: 'course_es'
+            },
+            {
+                id: 5, type: 'course', num: '04', tag: 'TECNOLOGIA E NEGÓCIOS',
+                title: 'Sistemas de Informação',
+                foco: 'Conectar tecnologia, dados e necessidades estratégicas das organizações.',
+                aprende: 'Programação, bancos de dados, processos de negócio e análise de sistemas.',
+                combina: 'Gosta de tecnologia, mas também se interessa por empresas e tomada de decisões.',
+                accent: '#F59E0B', visualType: 'course_si'
+            },
+            {
+                id: 6, type: 'course', num: '05', tag: 'HARDWARE E SOFTWARE',
+                title: 'Engenharia da Computação',
+                foco: 'Integrar hardware e software para criar equipamentos e sistemas inteligentes.',
+                aprende: 'Circuitos, eletrônica, arquitetura de computadores e sistemas embarcados.',
+                combina: 'Tem interesse em computadores por dentro, robótica, dispositivos e automação.',
+                accent: '#E11D48', visualType: 'course_ec'
+            },
+            {
+                id: 7, type: 'course', num: '06', tag: 'INFRAESTRUTURA',
+                title: 'Redes de Computadores',
+                foco: 'Conectar dispositivos e manter redes funcionando com segurança e alta eficiência.',
+                aprende: 'Infraestrutura de redes, protocolos de comunicação, administração de servidores.',
+                combina: 'Gosta de internet, infraestrutura, conectividade e configuração de sistemas.',
+                accent: '#0284C7', visualType: 'course_rc'
+            },
+            {
+                id: 8, type: 'course', num: '07', tag: 'PROTEÇÃO DE DADOS',
+                title: 'Segurança da Informação',
+                foco: 'Proteger sistemas, redes e dados contra ameaças, ataques e vazamentos digitais.',
+                aprende: 'Gestão de riscos, controles de segurança, proteção de informações e investigação.',
+                combina: 'Gosta de investigar problemas, identificar vulnerabilidades e proteger informações.',
+                accent: '#6366F1', visualType: 'course_sec'
+            },
+            {
+                id: 9, type: 'course', num: '08', tag: 'MODELOS INTELIGENTES',
+                title: 'Inteligência Artificial',
+                foco: 'Desenvolver sistemas capazes de aprender, reconhecer padrões e realizar tarefas.',
+                aprende: 'Programação, matemática, estatística, aprendizado de máquina e redes neurais.',
+                combina: 'Gosta de matemática e curiosidade em criar soluções, assistentes e recomendações.',
+                accent: '#D946EF', visualType: 'course_ia'
+            },
+            {
+                id: 10, type: 'outro', badge: 'CARREIRA & FACULDADE',
+                title: 'E aí, qual desses cursos combina com você?',
+                subtitle: 'Não existe um único caminho para entrar na tecnologia. Tudo depende dos seus interesses e dos seus objetivos!',
+                ctaQuestion: 'Conta pra gente nos comentários: qual curso você faria ou já está cursando?',
+                footerNote: 'Salve este post para consultar quando precisar e compartilhe com alguém que também está escolhendo uma faculdade.',
+                accent: '#FF5E2C', visualType: 'outro_faculdades'
+            }
+        ];
+
+        let currentIndex = 0;
+        let currentTheme = 'editorial-light';
+        const canvas = document.getElementById('carouselCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const themes = {
+            'editorial-light': {
+                bg: '#F5F5F4', cardBg: '#FFFFFF', textMain: '#1C1917', textMuted: '#57534E',
+                border: '#141518', shadow: '#141518', illusBg: '#F1EFEB', gridDot: '#E7E5E4',
+                coverBg: '#15161A', coverGrid: '#2B2D31', coverIllus: '#1E1E24'
+            },
+            'neo-dark': {
+                bg: '#12141D', cardBg: '#1C1F2E', textMain: '#F8FAFC', textMuted: '#94A3B8',
+                border: '#2A2D3D', shadow: '#0B0D13', illusBg: '#161822', gridDot: '#252938',
+                coverBg: '#12141D', coverGrid: '#252938', coverIllus: '#161822'
+            }
+        };
+
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+        }
+
+        function drawEditorialCard(ctx, x, y, w, h, r, bgColor, borderColor = '#141518', shadowColor = '#141518', shadowOffset = 6) {
+            ctx.save();
+            if (shadowOffset > 0) {
+                ctx.fillStyle = shadowColor;
+                roundRect(ctx, x + shadowOffset, y + shadowOffset, w, h, r); ctx.fill();
+            }
+            ctx.fillStyle = bgColor;
+            roundRect(ctx, x, y, w, h, r); ctx.fill();
+            ctx.lineWidth = 3; ctx.strokeStyle = borderColor; ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+            if (!text) return y;
+            const words = text.split(' ');
+            let line = ''; let curY = y;
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                const metrics = ctx.measureText(testLine);
+                if (metrics.width > maxWidth && n > 0) {
+                    ctx.fillText(line.trim(), x, curY);
+                    line = words[n] + ' '; curY += lineHeight;
+                } else { line = testLine; }
+            }
+            ctx.fillText(line.trim(), x, curY);
+            return curY + lineHeight;
+        }
+
+        function drawWrappedTextWithHighlight(ctx, text, x, y, maxWidth, lineHeight, highlightBg, highlightColor, normalColor) {
+            if (!text) return y;
+            const words = text.split(' ');
+            let currentX = x;
+            let currentY = y;
+            let isHighlight = false;
+
+            for (let i = 0; i < words.length; i++) {
+                let word = words[i];
+                
+                if (word.startsWith('*')) { isHighlight = true; word = word.substring(1); }
+                let endHighlight = false;
+                if (word.endsWith('*')) { endHighlight = true; word = word.substring(0, word.length - 1); }
+
+                ctx.font = '800 64px "Space Grotesk"';
+                let metrics = ctx.measureText(word + ' ');
+                
+                if (currentX + metrics.width > x + maxWidth && currentX > x) {
+                    currentX = x;
+                    currentY += lineHeight;
+                }
+
+                if (isHighlight) {
+                    ctx.fillStyle = highlightBg;
+                    const bgPadX = 10, bgPadY = 5;
+                    roundRect(ctx, currentX - bgPadX, currentY - 52 - bgPadY, metrics.width - ctx.measureText(' ').width + bgPadX*2, 64 + bgPadY*2, 8);
+                    ctx.fill();
+                    ctx.fillStyle = highlightColor;
+                } else {
+                    ctx.fillStyle = normalColor;
+                }
+
+                ctx.fillText(word, currentX, currentY);
+                currentX += metrics.width;
+                if (endHighlight) { isHighlight = false; }
+            }
+            return currentY + lineHeight;
+        }
+
+        function formatSlideNum(n) { return n < 10 ? `0${n}` : `${n}`; }
+
+        function drawGrid(ctx, w, h, color) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.5;
+            const step = 40;
+            ctx.beginPath();
+            for(let x = 0; x <= w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+            for(let y = 0; y <= h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+            ctx.stroke();
+        }
+
+        function drawCourseBlock(ctx, title, content, x, y, w, icon, accent, themeObj) {
+            drawEditorialCard(ctx, x, y, w, 115, 16, themeObj.cardBg, themeObj.border, themeObj.shadow, 5);
+            
+            ctx.fillStyle = accent;
+            roundRect(ctx, x + 18, y + 25, 4, 65, 2); ctx.fill();
+            
+            ctx.textAlign = 'left';
+            ctx.fillStyle = accent; ctx.font = '800 15px "JetBrains Mono"';
+            ctx.fillText(`${icon} ${title.toUpperCase()}`, x + 38, y + 42);
+            
+            ctx.fillStyle = themeObj.textMain; ctx.font = '500 21px "Inter"';
+            drawWrappedText(ctx, content, x + 38, y + 78, w - 60, 28);
+        }
+
+        function drawVisualIllustration(ctx, type, x, y, w, h, accent, themeObj, isCoverLight) {
+            ctx.save();
+            const bg = isCoverLight ? themeObj.coverIllus : themeObj.illusBg;
+            const border = themeObj.border;
+            const shadow = themeObj.shadow;
+            drawEditorialCard(ctx, x, y, w, h, 20, bg, border, shadow, 6);
+            roundRect(ctx, x, y, w, h, 20); ctx.clip();
+
+            // Inner subtle dot grid
+            ctx.fillStyle = isCoverLight ? '#2B2D31' : themeObj.gridDot;
+            for (let gx = x + 20; gx < x + w; gx += 25) {
+                for (let gy = y + 20; gy < y + h; gy += 25) {
+                    ctx.beginPath(); ctx.arc(gx, gy, 2, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+
+            const cx = x + w / 2;
+            const cy = y + h / 2;
+
+            if (type === 'cover_faculdades') {
+                // Connections
+                ctx.strokeStyle = '#FF5E2C'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(cx - 200, cy - 80); ctx.lineTo(cx - 100, cy - 80); ctx.lineTo(cx, cy); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx - 200, cy + 80); ctx.lineTo(cx - 100, cy + 80); ctx.lineTo(cx, cy); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx + 200, cy - 80); ctx.lineTo(cx + 100, cy - 80); ctx.lineTo(cx, cy); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx + 200, cy + 80); ctx.lineTo(cx + 100, cy + 80); ctx.lineTo(cx, cy); ctx.stroke();
+
+                // Mac Window
+                drawEditorialCard(ctx, cx - 160, cy - 100, 320, 200, 12, '#1E293B', border, shadow, 0);
+                ctx.fillStyle = '#FF5F56'; ctx.beginPath(); ctx.arc(cx - 140, cy - 80, 5, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#FFBD2E'; ctx.beginPath(); ctx.arc(cx - 125, cy - 80, 5, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#27C93F'; ctx.beginPath(); ctx.arc(cx - 110, cy - 80, 5, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#FF79C6'; roundRect(ctx, cx - 120, cy - 40, 80, 10, 5); ctx.fill();
+                ctx.fillStyle = '#8BE9FD'; roundRect(ctx, cx - 120, cy - 15, 140, 10, 5); ctx.fill();
+                ctx.fillStyle = '#F1FA8C'; roundRect(ctx, cx - 120, cy + 10, 180, 10, 5); ctx.fill();
+                ctx.fillStyle = '#50FA7B'; roundRect(ctx, cx - 120, cy + 35, 100, 10, 5); ctx.fill();
+                ctx.fillStyle = '#BD93F9'; roundRect(ctx, cx - 120, cy + 60, 150, 10, 5); ctx.fill();
+                
+                // Base
+                ctx.fillStyle = '#E2E8F0'; roundRect(ctx, cx - 190, cy + 100, 380, 12, 6); ctx.fill();
+
+                // Dots on connections
+                ctx.fillStyle = '#FF5E2C';
+                [ [cx-200, cy-80], [cx-200, cy+80], [cx+200, cy-80], [cx+200, cy+80] ].forEach(pt => {
+                    ctx.beginPath(); ctx.arc(pt[0], pt[1], 4, 0, Math.PI*2); ctx.fill();
+                });
+
+                // Tags
+                drawEditorialCard(ctx, cx - 310, cy - 110, 120, 40, 10, '#E0F2FE', border, shadow, 4);
+                ctx.fillStyle = '#0369A1'; ctx.font = '700 14px "JetBrains Mono"'; ctx.textAlign = 'center'; ctx.fillText('</> Código', cx - 250, cy - 85);
+
+                drawEditorialCard(ctx, cx + 180, cy - 110, 130, 40, 10, '#FCE7F3', border, shadow, 4);
+                ctx.fillStyle = '#BE185D'; ctx.fillText('⚙ Hardware', cx + 245, cy - 85);
+
+                drawEditorialCard(ctx, cx - 320, cy + 60, 130, 40, 10, '#FEF3C7', border, shadow, 4);
+                ctx.fillStyle = '#B45309'; ctx.fillText('📊 Dados & BI', cx - 255, cy + 85);
+
+                drawEditorialCard(ctx, cx + 170, cy + 60, 140, 40, 10, '#DCFCE7', border, shadow, 4);
+                ctx.fillStyle = '#047857'; ctx.fillText('🛡️ Segurança', cx + 240, cy + 85);
+            }
+            else if (type === 'course_ads') {
+                // Code window left
+                drawEditorialCard(ctx, cx - 330, cy - 100, 420, 200, 12, '#1E293B', border, shadow, 5);
+                ctx.fillStyle = '#0F172A'; roundRect(ctx, cx - 330, cy - 100, 420, 40, 12); ctx.fill();
+                ['#EF4444', '#F59E0B', '#10B981'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx - 300 + i*20, cy - 80, 6, 0, Math.PI*2); ctx.fill(); });
+                ctx.fillStyle = '#94A3B8'; ctx.font = '700 14px "JetBrains Mono"'; ctx.textAlign = 'center'; ctx.fillText('app_controller.ts', cx - 120, cy - 75);
+                
+                ctx.textAlign = 'left'; ctx.font = '700 16px "JetBrains Mono"';
+                ctx.fillStyle = '#475569'; ctx.fillText('1', cx - 310, cy - 30); ctx.fillStyle = '#38BDF8'; ctx.fillText('function buildSystem(app) {', cx - 280, cy - 30);
+                ctx.fillStyle = '#475569'; ctx.fillText('2', cx - 310, cy + 0); ctx.fillStyle = '#A7F3D0'; ctx.fillText('  const db = connectDatabase();', cx - 280, cy + 0);
+                ctx.fillStyle = '#475569'; ctx.fillText('3', cx - 310, cy + 30); ctx.fillStyle = '#FBBF24'; ctx.fillText('  app.deploy({ status: "online" });', cx - 280, cy + 30);
+                ctx.fillStyle = '#475569'; ctx.fillText('4', cx - 310, cy + 60); ctx.fillStyle = '#F472B6'; ctx.fillText('  return app.renderUI();', cx - 280, cy + 60);
+                ctx.fillStyle = '#475569'; ctx.fillText('5', cx - 310, cy + 90); ctx.fillStyle = '#38BDF8'; ctx.fillText('}', cx - 280, cy + 90);
+
+                // Phone/App mockup right
+                drawEditorialCard(ctx, cx + 130, cy - 120, 180, 240, 16, themeObj.cardBg, border, shadow, 5);
+                ctx.fillStyle = '#3B82F6'; roundRect(ctx, cx + 150, cy - 100, 140, 60, 8); ctx.fill();
+                ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.fillText('</> WEB & APP', cx + 220, cy - 65);
+                ctx.fillStyle = themeObj.gridDot; roundRect(ctx, cx + 150, cy - 25, 140, 30, 8); ctx.fill();
+                ctx.fillStyle = themeObj.gridDot; roundRect(ctx, cx + 150, cy + 20, 65, 30, 8); ctx.fill();
+                ctx.fillStyle = '#10B981'; roundRect(ctx, cx + 225, cy + 20, 65, 30, 8); ctx.fill();
+
+                // Deploy Button overlapping
+                drawEditorialCard(ctx, cx + 90, cy + 80, 240, 50, 8, '#10B981', border, shadow, 4);
+                ctx.fillStyle = '#064E3B'; ctx.fillText('$ npm run deploy ✓', cx + 210, cy + 110);
+            }
+            else if (type === 'course_cc') {
+                // Tree left
+                ctx.strokeStyle = border; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.moveTo(cx - 200, cy - 60); ctx.lineTo(cx - 260, cy + 10); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx - 200, cy - 60); ctx.lineTo(cx - 140, cy + 10); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx - 260, cy + 10); ctx.lineTo(cx - 290, cy + 70); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx - 260, cy + 10); ctx.lineTo(cx - 230, cy + 70); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx - 140, cy + 10); ctx.lineTo(cx - 170, cy + 70); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx - 140, cy + 10); ctx.lineTo(cx - 110, cy + 70); ctx.stroke();
+
+                drawEditorialCard(ctx, cx - 250, cy - 90, 100, 45, 22.5, '#A855F7', border, shadow, 4);
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '700 18px "JetBrains Mono"'; ctx.textAlign = 'center'; ctx.fillText('O(log n)', cx - 200, cy - 62);
+                
+                [ [cx-260, cy+10, '01'], [cx-140, cy+10, '10'], [cx-290, cy+70, 'A'], [cx-230, cy+70, 'B'], [cx-170, cy+70, 'C'], [cx-110, cy+70, 'D'] ].forEach(n => {
+                    ctx.fillStyle = themeObj.cardBg; ctx.beginPath(); ctx.arc(n[0], n[1], 22, 0, Math.PI*2); ctx.fill();
+                    ctx.stroke(); ctx.fillStyle = themeObj.textMain; ctx.fillText(n[2], n[0], n[1]+6);
+                });
+
+                // Logic card right
+                drawEditorialCard(ctx, cx + 20, cy - 90, 320, 180, 16, '#1E293B', border, shadow, 6);
+                ctx.fillStyle = '#A855F7'; ctx.textAlign = 'left'; ctx.fillText('// ALGORITMOS & LÓGICA', cx + 45, cy - 50);
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 24px "JetBrains Mono"'; ctx.fillText('f(n) = Σ (n log n)', cx + 45, cy - 10);
+                
+                const bars = [40, 30, 60, 50, 65, 45];
+                bars.forEach((bh, i) => {
+                    ctx.fillStyle = i < 3 ? '#8B5CF6' : (i < 5 ? '#3B82F6' : '#10B981');
+                    roundRect(ctx, cx + 45 + i*40, cy + 60 - bh, 25, bh, 6); ctx.fill();
+                });
+            }
+            else if (type === 'course_es') {
+                ctx.strokeStyle = border; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(cx - 240, cy); ctx.lineTo(cx + 240, cy); ctx.stroke();
+
+                const blocks = [
+                    { x: cx - 240, t1: 'UML / API', t2: '1. Arquitetura', t3: 'Requisitos & Design', c: '#DBEAFE' },
+                    { x: cx, t1: 'Clean Code', t2: '2. Build & Code', t3: 'Padrões de Projeto', c: '#FEF3C7' },
+                    { x: cx + 240, t1: '99.8% Pass', t2: '3. QA & Testes', t3: 'Testes Automatizados', c: '#D1FAE5' }
+                ];
+                blocks.forEach(b => {
+                    drawEditorialCard(ctx, b.x - 100, cy - 80, 200, 160, 12, themeObj.cardBg, border, shadow, 6);
+                    drawEditorialCard(ctx, b.x - 80, cy - 65, 160, 40, 8, b.c, border, shadow, 3);
+                    ctx.fillStyle = '#141518'; ctx.font = '700 14px "JetBrains Mono"'; ctx.textAlign = 'center'; ctx.fillText(b.t1, b.x, cy - 40);
+                    ctx.fillStyle = themeObj.textMain; ctx.font = '800 18px "Space Grotesk"'; ctx.fillText(b.t2, b.x, cy + 15);
+                    ctx.fillStyle = themeObj.textMuted; ctx.font = '500 14px "Inter"'; ctx.fillText(b.t3, b.x, cy + 40);
+                    ctx.fillStyle = '#10B981'; roundRect(ctx, b.x - 80, cy + 60, 160, 6, 3); ctx.fill();
+                });
+            }
+            else if (type === 'course_si') {
+                // Lines
+                ctx.strokeStyle = border; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(cx + 50, cy - 40); ctx.lineTo(cx + 170, cy - 80); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx + 50, cy); ctx.lineTo(cx + 170, cy); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx + 50, cy + 40); ctx.lineTo(cx + 170, cy + 80); ctx.stroke();
+                
+                // Dashboard left
+                drawEditorialCard(ctx, cx - 350, cy - 120, 400, 240, 12, themeObj.cardBg, border, shadow, 6);
+                ctx.fillStyle = themeObj.textMain; ctx.font = '800 16px "JetBrains Mono"'; ctx.textAlign = 'left'; ctx.fillText('DASHBOARD CORPORATIVO & KPI', cx - 320, cy - 80);
+                
+                const dbBars = [70, 50, 90, 120, 150];
+                dbBars.forEach((bh, i) => {
+                    ctx.fillStyle = i === 4 ? '#F59E0B' : '#FEF3C7';
+                    drawEditorialCard(ctx, cx - 320 + i*40, cy + 80 - bh, 30, bh, 4, ctx.fillStyle, border, shadow, 0);
+                });
+                drawEditorialCard(ctx, cx - 100, cy - 50, 120, 130, 8, '#FEF3C7', border, shadow, 0);
+                ctx.fillStyle = '#D97706'; ctx.font = '800 24px "Space Grotesk"'; ctx.textAlign = 'center'; ctx.fillText('+42%', cx - 40, cy + 10);
+                ctx.font = '700 12px "JetBrains Mono"'; ctx.fillText('EFICIÊNCIA', cx - 40, cy + 30);
+
+                // Pills right
+                const pils = [ {y: cy - 80, t: '👥 Pessoas & Equipes'}, {y: cy, t: '🗄️ Banco de Dados'}, {y: cy + 80, t: '🏢 Gestão & Negócios'} ];
+                pils.forEach(p => {
+                    drawEditorialCard(ctx, cx + 170, p.y - 25, 220, 50, 12, themeObj.cardBg, border, shadow, 4);
+                    ctx.fillStyle = themeObj.textMain; ctx.font = '700 15px "JetBrains Mono"'; ctx.textAlign = 'left'; ctx.fillText(p.t, cx + 190, p.y + 4);
+                });
+            }
+            else if (type === 'course_ec') {
+                drawEditorialCard(ctx, cx - 340, cy - 120, 320, 240, 16, '#064E3B', border, shadow, 6);
+                drawEditorialCard(ctx, cx - 240, cy - 60, 120, 120, 8, '#141518', border, shadow, 0);
+                ctx.fillStyle = '#F59E0B';
+                for(let i=0; i<5; i++) {
+                    ctx.fillRect(cx - 225 + i*20, cy - 75, 10, 15); ctx.fillRect(cx - 225 + i*20, cy + 60, 10, 15);
+                    ctx.fillRect(cx - 255, cy - 45 + i*20, 15, 10); ctx.fillRect(cx - 120, cy - 45 + i*20, 15, 10);
+                }
+                ctx.fillStyle = '#F59E0B'; ctx.font = '800 18px "JetBrains Mono"'; ctx.textAlign = 'center'; ctx.fillText('ARM / SoC', cx - 180, cy);
+                ctx.fillStyle = '#A7F3D0'; ctx.font = '500 12px "JetBrains Mono"'; ctx.fillText('3.8 GHz IoT', cx - 180, cy + 25);
+
+                drawEditorialCard(ctx, cx + 20, cy - 120, 320, 240, 16, themeObj.cardBg, border, shadow, 6);
+                ctx.strokeStyle = border; ctx.lineWidth = 12; ctx.lineJoin = 'round';
+                ctx.beginPath(); ctx.moveTo(cx + 80, cy + 70); ctx.lineTo(cx + 150, cy - 20); ctx.lineTo(cx + 260, cy - 50); ctx.stroke();
+                ctx.fillStyle = border; roundRect(ctx, cx + 50, cy + 70, 80, 20, 4); ctx.fill();
+                ctx.fillStyle = '#E11D48'; ctx.beginPath(); ctx.arc(cx + 150, cy - 20, 14, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.arc(cx + 260, cy - 50, 14, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = themeObj.textMain; ctx.font = '800 14px "JetBrains Mono"'; ctx.textAlign = 'right'; ctx.fillText('ROBÓTICA & SENSORES', cx + 320, cy + 100);
+            }
+            else if (type === 'course_rc') {
+                // Rack
+                drawEditorialCard(ctx, cx - 350, cy - 120, 240, 240, 12, '#1E293B', border, shadow, 6);
+                [cy - 80, cy, cy + 80].forEach(ry => {
+                    ctx.fillStyle = '#0F172A'; roundRect(ctx, cx - 330, ry - 25, 200, 50, 6); ctx.fill();
+                    ctx.fillStyle = '#10B981'; ctx.beginPath(); ctx.arc(cx - 310, ry, 6, 0, Math.PI*2); ctx.fill();
+                    ctx.fillStyle = '#38BDF8'; ctx.beginPath(); ctx.arc(cx - 290, ry, 6, 0, Math.PI*2); ctx.fill();
+                    for(let i=0; i<4; i++) { ctx.fillStyle = '#1E293B'; ctx.fillRect(cx - 250 + i*25, ry - 10, 15, 20); }
+                });
+
+                ctx.strokeStyle = border; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(cx + 140, cy); ctx.lineTo(cx + 40, cy - 80); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx + 140, cy); ctx.lineTo(cx + 280, cy - 80); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx + 140, cy); ctx.lineTo(cx + 40, cy + 80); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx + 140, cy); ctx.lineTo(cx + 280, cy + 80); ctx.stroke();
+
+                drawEditorialCard(ctx, cx - 20, cy - 100, 120, 40, 8, themeObj.cardBg, border, shadow, 0);
+                drawEditorialCard(ctx, cx + 220, cy - 100, 120, 40, 8, themeObj.cardBg, border, shadow, 0);
+                drawEditorialCard(ctx, cx - 20, cy + 60, 120, 40, 8, themeObj.cardBg, border, shadow, 0);
+                drawEditorialCard(ctx, cx + 220, cy + 60, 120, 40, 8, themeObj.cardBg, border, shadow, 0);
+                ctx.fillStyle = themeObj.textMain; ctx.font = '700 14px "JetBrains Mono"'; ctx.textAlign = 'center';
+                ctx.fillText('DNS / IP', cx + 40, cy - 75); ctx.fillText('CLOUD', cx + 280, cy - 75);
+                ctx.fillText('FIREWALL', cx + 40, cy + 85); ctx.fillText('WIFI 6E', cx + 280, cy + 85);
+
+                drawEditorialCard(ctx, cx + 70, cy - 40, 140, 80, 12, '#0284C7', border, shadow, 5);
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 16px "Space Grotesk"'; ctx.fillText('ROUTER CORE', cx + 140, cy);
+                ctx.fillStyle = '#BAE6FD'; ctx.font = '600 12px "JetBrains Mono"'; ctx.fillText('10 Gbps ON', cx + 140, cy + 20);
+            }
+            else if (type === 'course_sec') {
+                drawEditorialCard(ctx, cx - 340, cy - 120, 380, 240, 12, '#1E293B', border, shadow, 6);
+                ctx.fillStyle = '#10B981'; ctx.font = '700 14px "JetBrains Mono"'; ctx.textAlign = 'left'; ctx.fillText('● SOC MONITOR — ACTIVE DEFENSE', cx - 320, cy - 80);
+                ctx.fillStyle = '#E2E8F0'; ctx.fillText('[OK] Criptografia AES-256 verificada', cx - 320, cy - 30);
+                ctx.fillText('[OK] Pentest & Scan de Vulnerabilidades', cx - 320, cy + 10);
+                ctx.fillStyle = '#F59E0B'; ctx.fillText('[BLOCKED] Tentativa de intrusão IP externo', cx - 320, cy + 50);
+                ctx.fillStyle = '#E2E8F0'; ctx.fillText('[OK] Integridade dos dados: 100% segura', cx - 320, cy + 90);
+
+                drawEditorialCard(ctx, cx + 50, cy - 120, 260, 240, 16, '#6366F1', border, shadow, 6);
+                drawEditorialCard(ctx, cx + 120, cy - 60, 120, 90, 20, themeObj.cardBg, border, shadow, 0);
+                ctx.fillStyle = border; roundRect(ctx, cx + 155, cy - 90, 50, 40, 25); ctx.fill();
+                ctx.fillStyle = themeObj.cardBg; roundRect(ctx, cx + 170, cy - 75, 20, 30, 10); ctx.fill();
+                ctx.fillStyle = border; ctx.beginPath(); ctx.arc(cx + 180, cy - 15, 6, 0, Math.PI*2); ctx.fill();
+                ctx.fillRect(cx + 177, cy - 15, 6, 20);
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 16px "JetBrains Mono"'; ctx.textAlign = 'center'; ctx.fillText('ZERO TRUST', cx + 180, cy + 70);
+            }
+            else if (type === 'course_ia') {
+                drawEditorialCard(ctx, cx - 350, cy - 120, 320, 240, 16, '#1E293B', border, shadow, 6);
+                
+                // Neural Network
+                ctx.strokeStyle = '#D946EF'; ctx.lineWidth = 2;
+                const layers = [ [cx-280, cy-60], [cx-280, cy], [cx-280, cy+60], [cx-220, cy-30], [cx-220, cy+30], [cx-160, cy] ];
+                
+                // Draw lines between layers
+                [0,1,2].forEach(i => { [3,4].forEach(j => { ctx.beginPath(); ctx.moveTo(layers[i][0], layers[i][1]); ctx.lineTo(layers[j][0], layers[j][1]); ctx.stroke(); }); });
+                [3,4].forEach(i => { ctx.beginPath(); ctx.moveTo(layers[i][0], layers[i][1]); ctx.lineTo(layers[5][0], layers[5][1]); ctx.stroke(); });
+                
+                // Draw nodes
+                layers.forEach(l => { ctx.fillStyle = '#FDF4FF'; ctx.beginPath(); ctx.arc(l[0], l[1], 10, 0, Math.PI*2); ctx.fill(); ctx.stroke(); });
+                
+                ctx.fillStyle = '#E879F9'; ctx.font = '800 16px "JetBrains Mono"'; ctx.textAlign = 'center'; ctx.fillText('DEEP LEARNING', cx - 220, cy + 100);
+
+                // Right Card - AI Applications
+                drawEditorialCard(ctx, cx + 20, cy - 120, 320, 240, 16, themeObj.cardBg, border, shadow, 6);
+                const aiPills = [ {t: '🧠 LLMs & NLP', c: '#FDF4FF'}, {t: '👁️ Visão Computacional', c: '#FEFCE8'}, {t: '🤖 Automação', c: '#F0FDF4'} ];
+                aiPills.forEach((p, i) => {
+                    drawEditorialCard(ctx, cx + 50, cy - 80 + i * 65, 260, 50, 10, p.c, border, shadow, 3);
+                    ctx.fillStyle = '#141518'; ctx.font = '800 16px "Space Grotesk"'; ctx.textAlign = 'left'; ctx.fillText(p.t, cx + 70, cy - 50 + i * 65);
+                });
+            }
+            else if (type === 'outro_faculdades') {
+                const cols = 2;
+                const cw = (w - 20) / 2;
+                const ch = 50;
+                const crs = [
+                    {n: '01', t: 'Análise e Desenv. de Sistemas', c: '#3B82F6'}, {n: '02', t: 'Ciência da Computação', c: '#8B5CF6'},
+                    {n: '03', t: 'Engenharia de Software', c: '#10B981'}, {n: '04', t: 'Sistemas de Informação', c: '#F59E0B'},
+                    {n: '05', t: 'Engenharia da Computação', c: '#E11D48'}, {n: '06', t: 'Redes de Computadores', c: '#0284C7'},
+                    {n: '07', t: 'Segurança da Informação', c: '#6366F1'}, {n: '08', t: 'Inteligência Artificial', c: '#D946EF'}
+                ];
+                
+                crs.forEach((c, i) => {
+                    const col = i % cols; const row = Math.floor(i / cols);
+                    const ix = x + col * (cw + 20); const iy = y + 5 + row * (ch + 15);
+                    drawEditorialCard(ctx, ix, iy, cw, ch, 12, themeObj.cardBg, border, shadow, 4);
+                    drawEditorialCard(ctx, ix + 8, iy + 8, 40, 34, 8, c.c, border, shadow, 0);
+                    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 14px "JetBrains Mono"'; ctx.textAlign = 'center'; ctx.fillText(c.n, ix + 28, iy + 30);
+                    ctx.fillStyle = themeObj.textMain; ctx.textAlign = 'left'; ctx.fillText(c.t, ix + 65, iy + 30);
+                });
+
+                // CTA Card
+                drawEditorialCard(ctx, x, y + 275, w, 140, 16, '#FEE2E2', border, shadow, 6);
+                drawEditorialCard(ctx, x + 25, y + 300, 230, 35, 8, '#FF5E2C', border, shadow, 0);
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 14px "JetBrains Mono"'; ctx.textAlign = 'center'; ctx.fillText('💬 CONTA NOS COMENTÁRIOS', x + 140, y + 323);
+                ctx.fillStyle = '#141518'; ctx.font = '800 26px "Space Grotesk"'; ctx.textAlign = 'left';
+                drawWrappedText(ctx, 'Conta pra gente nos comentários: qual curso você faria ou já está cursando?', x + 25, y + 365, w - 50, 32);
+
+                // Save Card
+                drawEditorialCard(ctx, x, y + 435, w, 80, 12, themeObj.cardBg, border, shadow, 5);
+                ctx.fillStyle = themeObj.textMain; ctx.font = '500 18px "Inter"';
+                drawWrappedText(ctx, '🔖 Salve este post para consultar quando precisar e compartilhe com alguém que também está escolhendo uma faculdade.', x + 25, y + 470, w - 50, 24);
+            }
+
+            ctx.restore();
+        }
+
+        function renderCanvas() {
+            const data = slidesData[currentIndex];
+            const userHandle = document.getElementById('handleInput').value || '@seu.perfil.tech';
+            
+            const themeObj = themes[currentTheme];
+            const isCover = data.type === 'cover';
+            const isCoverLight = (currentTheme === 'editorial-light' && isCover);
+            
+            const bg = isCoverLight ? themeObj.coverBg : themeObj.bg;
+            const gridCol = isCoverLight ? themeObj.coverGrid : themeObj.gridDot;
+            const textMain = isCoverLight ? '#FFFFFF' : themeObj.textMain;
+            const textMuted = isCoverLight ? '#A1A1AA' : themeObj.textMuted;
+            const border = themeObj.border;
+            const shadow = themeObj.shadow;
+
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            drawGrid(ctx, canvas.width, canvas.height, gridCol);
+
+            // Top Left Pill
+            drawEditorialCard(ctx, 60, 50, 270, 45, 22.5, isCoverLight ? '#1E1E24' : themeObj.cardBg, border, shadow, 5);
+            ctx.fillStyle = data.accent; ctx.beginPath(); ctx.arc(85, 72.5, 6, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = textMain; ctx.font = '700 14px "JetBrains Mono"'; ctx.textAlign = 'left';
+            ctx.fillText('CARREIRA & FACULDADE', 105, 78);
+
+            // Top Right Pill
+            const pageStr = `${formatSlideNum(currentIndex + 1)} / 10`;
+            ctx.font = '800 16px "JetBrains Mono"';
+            const pageW = ctx.measureText(pageStr).width;
+            drawEditorialCard(ctx, canvas.width - 60 - pageW - 40, 50, pageW + 40, 45, 22.5, data.accent, border, shadow, 5);
+            ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.fillText(pageStr, canvas.width - 60 - (pageW + 40)/2, 78);
+
+            if (isCover) {
+                drawEditorialCard(ctx, 60, 150, 290, 40, 10, '#FFEDD5', border, shadow, 4);
+                ctx.fillStyle = '#EA580C'; ctx.font = '800 14px "JetBrains Mono"'; ctx.textAlign = 'center'; ctx.fillText('✦ GUIA DEFINITIVO DE CURSOS', 205, 175);
+
+                ctx.textAlign = 'left';
+                let nextY = drawWrappedTextWithHighlight(ctx, data.title, 60, 280, canvas.width - 120, 75, data.accent, '#FFFFFF', textMain);
+                
+                ctx.fillStyle = textMuted; ctx.font = '500 30px "Inter"';
+                drawWrappedText(ctx, data.subtitle, 60, nextY + 30, canvas.width - 120, 42);
+
+                drawVisualIllustration(ctx, data.visualType, 60, 750, canvas.width - 120, 420, data.accent, themeObj, isCoverLight);
+            } 
+            else if (data.type === 'course') {
+                // Large Number Pill + Title
+                drawEditorialCard(ctx, 60, 140, 100, 80, 20, data.accent, border, shadow, 6);
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 42px "JetBrains Mono"'; ctx.textAlign = 'center'; ctx.fillText(data.num, 110, 195);
+                
+                ctx.fillStyle = textMain; ctx.font = '800 52px "Space Grotesk"'; ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 190, 175, canvas.width - 250, 56);
+
+                let startY = Math.max(nextY + 10, 260);
+                drawCourseBlock(ctx, 'O Foco:', data.foco, 60, startY, canvas.width - 120, '🎯', '#EF4444', themeObj);
+                drawCourseBlock(ctx, 'Você Aprende:', data.aprende, 60, startY + 140, canvas.width - 120, '📚', '#10B981', themeObj);
+                drawCourseBlock(ctx, 'Combina com quem:', data.combina, 60, startY + 280, canvas.width - 120, '💡', '#F59E0B', themeObj);
+
+                drawVisualIllustration(ctx, data.visualType, 60, startY + 420, canvas.width - 120, 330, data.accent, themeObj, isCoverLight);
+            } 
+            else if (data.type === 'outro') {
+                ctx.fillStyle = textMain; ctx.font = '800 64px "Space Grotesk"'; ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 60, 200, canvas.width - 120, 70);
+                ctx.fillStyle = textMuted; ctx.font = '500 30px "Inter"';
+                nextY = drawWrappedText(ctx, data.subtitle, 60, nextY + 30, canvas.width - 120, 42);
+
+                drawVisualIllustration(ctx, data.visualType, 60, nextY + 60, canvas.width - 120, 550, data.accent, themeObj, isCoverLight);
+            }
+
+            // Footer
+            ctx.fillStyle = textMuted; ctx.font = '700 18px "JetBrains Mono"'; ctx.textAlign = 'left';
+            ctx.fillText(userHandle, 60, canvas.height - 60);
+
+            const footerText = currentIndex === slidesData.length - 1 ? 'Salve & Compartilhe 📌' : 'Arraste para o lado →';
+            ctx.font = '700 16px "JetBrains Mono"';
+            const textW2 = ctx.measureText(footerText).width;
+            drawEditorialCard(ctx, canvas.width - 60 - textW2 - 40, canvas.height - 90, textW2 + 40, 45, 22.5, isCoverLight ? '#1E1E24' : themeObj.cardBg, border, shadow, 5);
+            ctx.fillStyle = textMain; ctx.textAlign = 'center';
+            ctx.fillText(footerText, canvas.width - 60 - (textW2 + 40)/2, canvas.height - 62);
+        }
+
+        function updateUI() {
+            const data = slidesData[currentIndex];
+            document.getElementById('btnSlideNum').textContent = currentIndex + 1;
+            document.getElementById('inspectorTag').textContent = `SLIDE ${formatSlideNum(currentIndex + 1)} / ${formatSlideNum(slidesData.length)}`;
+            document.getElementById('inspectorType').textContent = data.type.toUpperCase();
+            document.getElementById('inspectorTitle').textContent = data.title;
+
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === slidesData.length - 1;
+
+            const fieldsContainer = document.getElementById('editorFields');
+            fieldsContainer.innerHTML = '';
+
+            const createInput = (label, key, val) => `
+                <div>
+                    <label class="text-[11px] font-mono text-zinc-400 block mb-1">${label}</label>
+                    <input type="text" value="${val}" oninput="updateSlideField('${key}', this.value)"
+                        class="w-full bg-black/40 border border-white/10 rounded px-2.5 py-1.5 text-white text-xs font-medium focus:outline-none focus:border-purple-500">
+                </div>
+            `;
+
+            if (data.type === 'cover' || data.type === 'outro') {
+                fieldsContainer.innerHTML += createInput('Título Principal', 'title', data.title);
+                fieldsContainer.innerHTML += createInput('Subtítulo', 'subtitle', data.subtitle);
+            } else if (data.type === 'course') {
+                fieldsContainer.innerHTML += createInput('Nome do Curso', 'title', data.title);
+                fieldsContainer.innerHTML += createInput('O foco', 'foco', data.foco);
+                fieldsContainer.innerHTML += createInput('Você aprende', 'aprende', data.aprende);
+                fieldsContainer.innerHTML += createInput('Combina com quem', 'combina', data.combina);
+            }
+
+            renderThumbnails();
+            renderCanvas();
+        }
+
+        function updateSlideField(key, val) {
+            slidesData[currentIndex][key] = val;
+            renderCanvas();
+        }
+
+        function renderThumbnails() {
+            const thumbContainer = document.getElementById('slideThumbnails');
+            thumbContainer.innerHTML = '';
+            slidesData.forEach((s, i) => {
+                const btn = document.createElement('button');
+                btn.className = `px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border ${
+                    i === currentIndex ? 'bg-purple-500 text-white border-purple-500 shadow-md' : 'bg-[#161822] text-zinc-400 border-white/10 hover:text-white hover:bg-zinc-800'
+                }`;
+                btn.textContent = formatSlideNum(i + 1);
+                btn.onclick = () => { currentIndex = i; updateUI(); };
+                thumbContainer.appendChild(btn);
+            });
+        }
+
+        function nextSlide() { if (currentIndex < slidesData.length - 1) { currentIndex++; updateUI(); } }
+        function prevSlide() { if (currentIndex > 0) { currentIndex--; updateUI(); } }
+
+        function setTheme(themeName) {
+            currentTheme = themeName;
+            document.getElementById('btn-theme-light').className = themeName === 'editorial-light' 
+                ? 'px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold' : 'px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white';
+            document.getElementById('btn-theme-dark').className = themeName === 'neo-dark' 
+                ? 'px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold' : 'px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white';
+            renderCanvas();
+        }
+
+        function downloadCurrentSlide() {
+            const link = document.createElement('a');
+            link.download = `faculdades_slide_${formatSlideNum(currentIndex + 1)}.png`;
+            link.href = canvas.toDataURL('image/png'); link.click();
+        }
+
+        async function downloadAllSlides() {
+            const originalIndex = currentIndex;
+            const btn = document.getElementById('btnDownloadAll');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<span>Gerando 10 PNGs...</span>`; btn.disabled = true;
+
+            for (let i = 0; i < slidesData.length; i++) {
+                currentIndex = i; updateUI(); await new Promise(resolve => setTimeout(resolve, 150));
+                const link = document.createElement('a');
+                link.download = `faculdades_slide_${formatSlideNum(i + 1)}.png`;
+                link.href = canvas.toDataURL('image/png'); link.click();
+                await new Promise(resolve => setTimeout(resolve, 150));
+            }
+            currentIndex = originalIndex; updateUI();
+            btn.innerHTML = originalText; btn.disabled = false;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        window.onload = function() { updateUI(); };
+    </script>
+</body>
+</html>
