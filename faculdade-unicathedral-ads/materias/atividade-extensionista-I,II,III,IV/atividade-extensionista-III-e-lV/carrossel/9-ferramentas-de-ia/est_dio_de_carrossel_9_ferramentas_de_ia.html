@@ -59,27 +59,31 @@
                         placeholder="@seu.perfil" oninput="renderCanvas()">
                 </div>
 
+                <!-- SOLUÇÃO DO DOWNLOAD LOCAL -->
+                <div class="flex items-center bg-[#161822] border border-emerald-500/30 rounded-lg px-3 py-1.5 text-sm hover:bg-emerald-500/10 transition-colors">
+                    <label class="cursor-pointer text-emerald-400 text-xs font-semibold flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        Carregar Logos (Libera o Download)
+                        <!-- Input invisível que recebe os arquivos -->
+                        <input type="file" id="imageUploader" multiple accept="image/*" class="hidden">
+                    </label>
+                </div>
+
                 <div class="flex items-center bg-[#161822] border border-white/10 rounded-lg p-1 text-xs font-medium">
                     <button onclick="setTheme('editorial-light')" id="btn-theme-light" class="px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold">
-                        Editorial (Claro)
+                        Editorial
                     </button>
                     <button onclick="setTheme('neo-dark')" id="btn-theme-dark" class="px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white">
-                        Dev Dark
+                        Dark
                     </button>
                 </div>
 
                 <button onclick="downloadCurrentSlide()" class="flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white border border-white/10 text-xs font-semibold px-3.5 py-2 rounded-lg transition-all active:scale-95">
-                    <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                    </svg>
                     Baixar Slide <span id="btnSlideNum" class="font-mono">1</span>
                 </button>
 
                 <button onclick="downloadAllSlides()" id="btnDownloadAll" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition-all shadow-lg shadow-blue-500/20 active:scale-95">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                    </svg>
-                    <span>Baixar Todos (11 PNGs)</span>
+                    <span>Baixar Todos</span>
                 </button>
             </div>
         </div>
@@ -90,24 +94,18 @@
         
         <div class="flex items-center justify-center gap-4 w-full lg:w-auto">
             <button onclick="prevSlide()" class="p-3 rounded-full bg-[#161822] hover:bg-zinc-800 border border-white/10 text-white transition disabled:opacity-30" id="prevBtn" title="Slide Anterior">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-                </svg>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             </button>
 
             <div class="relative group">
-                <canvas id="carouselCanvas" width="1080" height="1350" 
-                    class="w-[330px] sm:w-[400px] md:w-[432px] aspect-[4/5] rounded-xl canvas-shadow transition-transform duration-200">
-                </canvas>
+                <canvas id="carouselCanvas" width="1080" height="1350" class="w-[330px] sm:w-[400px] md:w-[432px] aspect-[4/5] rounded-xl canvas-shadow transition-transform duration-200"></canvas>
                 <div class="absolute top-3 right-3 bg-black/75 backdrop-blur-md text-[11px] font-mono text-zinc-300 px-2.5 py-1 rounded-md border border-white/10 pointer-events-none">
                     1080 × 1350 px
                 </div>
             </div>
 
             <button onclick="nextSlide()" class="p-3 rounded-full bg-[#161822] hover:bg-zinc-800 border border-white/10 text-white transition disabled:opacity-30" id="nextBtn" title="Próximo Slide">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                </svg>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
         </div>
 
@@ -117,20 +115,9 @@
                     <span class="text-xs font-mono uppercase tracking-wider text-blue-400" id="inspectorTag">SLIDE 01 / 11</span>
                     <span class="text-xs text-zinc-400" id="inspectorType">Capa</span>
                 </div>
-
                 <h2 class="font-bold text-white text-base mb-1" id="inspectorTitle">Capa do Carrossel</h2>
-                <p class="text-xs text-zinc-400 leading-relaxed mb-4">
-                    Design editorial com renderização vetorial customizada das logos das IAs.
-                </p>
-
-                <div id="editorFields" class="space-y-3 text-xs">
+                <div id="editorFields" class="space-y-3 text-xs mt-4">
                     <!-- Gerado dinamicamente -->
-                </div>
-            </div>
-
-            <div class="pt-4 border-t border-white/10 flex flex-col gap-2">
-                <div class="text-[11px] text-zinc-400 flex items-center justify-between">
-                    <span>Navegue pelas setas <kbd class="px-1.5 py-0.5 bg-black/50 rounded border border-white/10 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 bg-black/50 rounded border border-white/10 font-mono">→</kbd></span>
                 </div>
             </div>
         </div>
@@ -138,126 +125,79 @@
 
     <!-- Bottom Thumbnail Navigation Bar -->
     <footer class="bg-[#0D0E15] border-t border-white/10 py-3 px-4">
-        <div class="max-w-7xl mx-auto flex items-center justify-start md:justify-center gap-2.5 overflow-x-auto pb-1" id="slideThumbnails">
-            <!-- Gerado dinamicamente -->
-        </div>
+        <div class="max-w-7xl mx-auto flex items-center justify-start md:justify-center gap-2.5 overflow-x-auto pb-1" id="slideThumbnails"></div>
     </footer>
 
     <script>
-        const slidesData = [
-            {
-                id: 1, type: 'cover', badge: 'PRODUTIVIDADE & TECNOLOGIA',
-                title: '🤖 9 INTELIGÊNCIAS ARTIFICIAIS QUE VOCÊ PRECISA CONHECER!',
-                subtitle: 'Conheça ferramentas que podem ajudar nos estudos, no trabalho, na programação e até na criação de conteúdo.',
-                accent: '#3B82F6', visualType: 'cover_ai'
-            },
-            {
-                id: 2, type: 'tool', num: '01', tag: 'ESCRITA E ANÁLISE',
-                title: 'Claude',
-                subtitle: '🧠 Seu parceiro para escrever e analisar',
-                p1: 'Ajuda a escrever e revisar textos.',
-                p2: 'Resume documentos extensos.',
-                p3: 'Analisa arquivos e informações.',
-                p4: 'Auxilia na programação e resolução de problemas.',
-                idealFor: 'estudos, escrita e análise de documentos.',
-                accent: '#D97757', visualType: 'tool_claude'
-            },
-            {
-                id: 3, type: 'tool', num: '02', tag: 'ASSISTENTE MULTIUSO',
-                title: 'ChatGPT',
-                subtitle: '💬 Um assistente para diversas tarefas',
-                p1: 'Responde perguntas e explica assuntos.',
-                p2: 'Ajuda nos estudos e pesquisas.',
-                p3: 'Cria textos, ideias e planejamentos.',
-                p4: 'Auxilia na programação e análise de informações.',
-                idealFor: 'aprender, criar e resolver problemas do dia a dia.',
-                accent: '#10A37F', visualType: 'tool_chatgpt'
-            },
-            {
-                id: 4, type: 'tool', num: '03', tag: 'ECOSSISTEMA GOOGLE',
-                title: 'Gemini',
-                subtitle: '✨ IA integrada ao ecossistema Google',
-                p1: 'Ajuda a pesquisar e compreender assuntos.',
-                p2: 'Analisa imagens e outros conteúdos.',
-                p3: 'Auxilia na escrita e geração de ideias.',
-                p4: 'Pode trabalhar integrado a ferramentas do Google.',
-                idealFor: 'produtividade, estudos e tarefas multimodais.',
-                accent: '#4285F4', visualType: 'tool_gemini'
-            },
-            {
-                id: 5, type: 'tool', num: '04', tag: 'BUSCA AVANÇADA',
-                title: 'Perplexity',
-                subtitle: '🔎 Pesquisas com fontes',
-                p1: 'Responde perguntas com informações da internet.',
-                p2: 'Apresenta fontes precisas para consulta.',
-                p3: 'Ajuda a encontrar informações sobre diferentes assuntos.',
-                p4: 'Facilita pesquisas profundas e comparações.',
-                idealFor: 'pesquisas, estudos e busca de informações.',
-                accent: '#2563EB', visualType: 'tool_perplexity'
-            },
-            {
-                id: 6, type: 'tool', num: '05', tag: 'ESTUDOS E RESUMOS',
-                title: 'NotebookLM',
-                subtitle: '📚 Estude com seus próprios materiais',
-                p1: 'Analisa PDFs, documentos e outras fontes.',
-                p2: 'Cria resumos e materiais de estudo customizados.',
-                p3: 'Responde perguntas com base nos materiais adicionados.',
-                p4: 'Ajuda a organizar informações e compreender conteúdos.',
-                idealFor: 'estudantes, pesquisas e revisão de conteúdos.',
-                accent: '#A855F7', visualType: 'tool_notebooklm'
-            },
-            {
-                id: 7, type: 'tool', num: '06', tag: 'DESENVOLVIMENTO',
-                title: 'GitHub Copilot',
-                subtitle: '💻 Um assistente para programadores',
-                p1: 'Sugere códigos enquanto você programa.',
-                p2: 'Ajuda a completar funções e lógicas.',
-                p3: 'Explica trechos de código complexos.',
-                p4: 'Auxilia na identificação e correção de erros.',
-                idealFor: 'desenvolvedores e estudantes de programação.',
-                accent: '#171515', visualType: 'tool_copilot'
-            },
-            {
-                id: 8, type: 'tool', num: '07', tag: 'APRESENTAÇÕES',
-                title: 'Gamma',
-                subtitle: '📊 Crie apresentações com IA',
-                p1: 'Gera apresentações inteiras a partir de comandos.',
-                p2: 'Organiza ideias perfeitamente em slides.',
-                p3: 'Ajuda a criar documentos e páginas.',
-                p4: 'Facilita a construção de materiais visuais atrativos.',
-                idealFor: 'apresentações acadêmicas e profissionais.',
-                accent: '#F43F5E', visualType: 'tool_gamma'
-            },
-            {
-                id: 9, type: 'tool', num: '08', tag: 'EDIÇÃO DE VÍDEOS',
-                title: 'CapCut',
-                subtitle: '🎬 Edição de vídeos facilitada',
-                p1: 'Gera legendas automaticamente com alta precisão.',
-                p2: 'Ajuda na edição de vídeos curtos e longos.',
-                p3: 'Oferece recursos de IA para imagens, voz e efeitos.',
-                p4: 'Facilita a criação de conteúdos para redes sociais.',
-                idealFor: 'criadores de conteúdo e edição de vídeos.',
-                accent: '#18181B', visualType: 'tool_capcut'
-            },
-            {
-                id: 10, type: 'tool', num: '09', tag: 'DESIGN & ARTES',
-                title: 'Canva',
-                subtitle: '🎨 Design com inteligência artificial',
-                p1: 'Ajuda a criar apresentações e artes de forma ágil.',
-                p2: 'Gera imagens a partir de descrições textuais.',
-                p3: 'Auxilia na criação de textos e layouts prontos.',
-                p4: 'Oferece dezenas de recursos de edição com IA (Magic Studio).',
-                idealFor: 'posts, carrosséis, apresentações e materiais visuais.',
-                accent: '#06B6D4', visualType: 'tool_canva'
-            },
-            {
-                id: 11, type: 'outro', badge: 'FERRAMENTAS PARA O SEU DIA',
-                title: '🚀 Qual dessas ferramentas você já utiliza?',
-                subtitle: 'Cada IA possui recursos e finalidades diferentes. O segredo é escolher a ferramenta certa para cada necessidade!',
-                ctaQuestion: '💬 Conte nos comentários: qual delas você gostaria de experimentar?',
-                footerNote: '📌 Salve este post para consultar quando precisar!',
-                accent: '#3B82F6', visualType: 'outro_ai'
+        // ==========================================
+        // MAPA DAS IMAGENS
+        // ==========================================
+        const imageUrls = {
+            'claude': 'claude.jpg',
+            'chatgpt': 'chatgpt.jpg',
+            'gemini': 'gemini.jpg',
+            'perplexity': 'perplexity.jpg',
+            'notebooklm': 'notebooklm.jpg',
+            'copilot': 'github-copolot.jpg',
+            'gamma': 'gamma.jpg',
+            'capcut': 'capcut.jpg',
+            'canva': 'canva.jpg'
+        };
+
+        const imageCache = {};
+
+        // Tentativa de carregar via diretório local (Causa o erro de CORS se baixar direto)
+        for (let key in imageUrls) {
+            const img = new Image();
+            img.onload = () => { imageCache[key] = img; if (typeof renderCanvas === 'function') renderCanvas(); };
+            img.src = imageUrls[key];
+        }
+
+        // ==========================================
+        // SISTEMA DE UPLOAD LOCAL (RESOLVE O ERRO DE DOWNLOAD)
+        // ==========================================
+        document.getElementById('imageUploader').addEventListener('change', function(e) {
+            const files = e.target.files;
+            let loadedCount = 0;
+
+            for(let file of files) {
+                const fileName = file.name.toLowerCase();
+                // Tenta parear o arquivo escolhido com a chave da IA correspondente
+                let key = Object.keys(imageUrls).find(k => fileName.includes(k) || imageUrls[k].toLowerCase() === fileName);
+                
+                // Tratamento especial para o copilot (erro de digitação no nome original)
+                if (fileName.includes('copilot') || fileName.includes('copolot')) key = 'copilot';
+
+                if(key) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            imageCache[key] = img;
+                            renderCanvas();
+                        };
+                        // Ao ler como Base64 (DataURL), o navegador não bloqueia o download depois!
+                        img.src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                    loadedCount++;
+                }
             }
+            if(loadedCount > 0) alert(`Sucesso! ${loadedCount} logos foram carregadas com segurança. Agora o botão de download funcionará perfeitamente.`);
+        });
+
+        const slidesData = [
+            { id: 1, type: 'cover', badge: 'PRODUTIVIDADE & TECNOLOGIA', title: '🤖 9 INTELIGÊNCIAS ARTIFICIAIS QUE VOCÊ PRECISA CONHECER!', subtitle: 'Conheça ferramentas que podem ajudar nos estudos, no trabalho, na programação e até na criação de conteúdo.', accent: '#3B82F6', visualType: 'cover_ai' },
+            { id: 2, type: 'tool', num: '01', tag: 'ESCRITA E ANÁLISE', title: 'Claude', subtitle: '🧠 Seu parceiro para escrever e analisar', p1: 'Ajuda a escrever e revisar textos.', p2: 'Resume documentos extensos.', p3: 'Analisa arquivos e informações.', p4: 'Auxilia na programação e resolução de problemas.', idealFor: 'estudos, escrita e análise de documentos.', accent: '#D97757', visualType: 'tool_claude' },
+            { id: 3, type: 'tool', num: '02', tag: 'ASSISTENTE MULTIUSO', title: 'ChatGPT', subtitle: '💬 Um assistente para diversas tarefas', p1: 'Responde perguntas e explica assuntos.', p2: 'Ajuda nos estudos e pesquisas.', p3: 'Cria textos, ideias e planejamentos.', p4: 'Auxilia na programação e análise de informações.', idealFor: 'aprender, criar e resolver problemas do dia a dia.', accent: '#10A37F', visualType: 'tool_chatgpt' },
+            { id: 4, type: 'tool', num: '03', tag: 'ECOSSISTEMA GOOGLE', title: 'Gemini', subtitle: '✨ IA integrada ao ecossistema Google', p1: 'Ajuda a pesquisar e compreender assuntos.', p2: 'Analisa imagens e outros conteúdos.', p3: 'Auxilia na escrita e geração de ideias.', p4: 'Pode trabalhar integrado a ferramentas do Google.', idealFor: 'produtividade, estudos e tarefas multimodais.', accent: '#4285F4', visualType: 'tool_gemini' },
+            { id: 5, type: 'tool', num: '04', tag: 'BUSCA AVANÇADA', title: 'Perplexity', subtitle: '🔎 Pesquisas com fontes', p1: 'Responde perguntas com informações da internet.', p2: 'Apresenta fontes precisas para consulta.', p3: 'Ajuda a encontrar informações sobre diferentes assuntos.', p4: 'Facilita pesquisas profundas e comparações.', idealFor: 'pesquisas, estudos e busca de informações.', accent: '#2563EB', visualType: 'tool_perplexity' },
+            { id: 6, type: 'tool', num: '05', tag: 'ESTUDOS E RESUMOS', title: 'NotebookLM', subtitle: '📚 Estude com seus próprios materiais', p1: 'Analisa PDFs, documentos e outras fontes.', p2: 'Cria resumos e materiais de estudo customizados.', p3: 'Responde perguntas com base nos materiais adicionados.', p4: 'Ajuda a organizar informações e compreender conteúdos.', idealFor: 'estudantes, pesquisas e revisão de conteúdos.', accent: '#A855F7', visualType: 'tool_notebooklm' },
+            { id: 7, type: 'tool', num: '06', tag: 'DESENVOLVIMENTO', title: 'GitHub Copilot', subtitle: '💻 Um assistente para programadores', p1: 'Sugere códigos enquanto você programa.', p2: 'Ajuda a completar funções e lógicas.', p3: 'Explica trechos de código complexos.', p4: 'Auxilia na identificação e correção de erros.', idealFor: 'desenvolvedores e estudantes de programação.', accent: '#171515', visualType: 'tool_copilot' },
+            { id: 8, type: 'tool', num: '07', tag: 'APRESENTAÇÕES', title: 'Gamma', subtitle: '📊 Crie apresentações com IA', p1: 'Gera apresentações inteiras a partir de comandos.', p2: 'Organiza ideias perfeitamente em slides.', p3: 'Ajuda a criar documentos e páginas.', p4: 'Facilita a construção de materiais visuais atrativos.', idealFor: 'apresentações acadêmicas e profissionais.', accent: '#F43F5E', visualType: 'tool_gamma' },
+            { id: 9, type: 'tool', num: '08', tag: 'EDIÇÃO DE VÍDEOS', title: 'CapCut', subtitle: '🎬 Edição de vídeos facilitada', p1: 'Gera legendas automaticamente com alta precisão.', p2: 'Ajuda na edição de vídeos curtos e longos.', p3: 'Oferece recursos de IA para imagens, voz e efeitos.', p4: 'Facilita a criação de conteúdos para redes sociais.', idealFor: 'criadores de conteúdo e edição de vídeos.', accent: '#18181B', visualType: 'tool_capcut' },
+            { id: 10, type: 'tool', num: '09', tag: 'DESIGN & ARTES', title: 'Canva', subtitle: '🎨 Design com inteligência artificial', p1: 'Ajuda a criar apresentações e artes de forma ágil.', p2: 'Gera imagens a partir de descrições textuais.', p3: 'Auxilia na criação de textos e layouts prontos.', p4: 'Oferece dezenas de recursos de edição com IA (Magic Studio).', idealFor: 'posts, carrosséis, apresentações e materiais visuais.', accent: '#06B6D4', visualType: 'tool_canva' },
+            { id: 11, type: 'outro', badge: 'FERRAMENTAS PARA O SEU DIA', title: '🚀 Qual dessas ferramentas você já utiliza?', subtitle: 'Cada IA possui recursos e finalidades diferentes. O segredo é escolher a ferramenta certa para cada necessidade!', ctaQuestion: '💬 Conte nos comentários: qual delas você gostaria de experimentar?', footerNote: '📌 Salve este post para consultar quando precisar!', accent: '#3B82F6', visualType: 'outro_ai' }
         ];
 
         let currentIndex = 0;
@@ -266,179 +206,79 @@
         const ctx = canvas.getContext('2d');
 
         const themes = {
-            'editorial-light': {
-                bg: '#F4F1EA',
-                cardBg: '#FFFFFF',
-                textMain: '#141518',
-                textMuted: '#52525B',
-                border: '#141518',
-                shadow: '#141518',
-                illusBg: '#F8F6F0',
-                gridDot: '#E4E0D5',
-                badgeBg: '#141518',
-                badgeText: '#FFFFFF'
-            },
-            'neo-dark': {
-                bg: '#12141D',
-                cardBg: '#1C1F2E',
-                textMain: '#F8FAFC',
-                textMuted: '#94A3B8',
-                border: '#2A2D3D',
-                shadow: '#0B0D13',
-                illusBg: '#161822',
-                gridDot: '#252938',
-                badgeBg: '#3B82F6',
-                badgeText: '#FFFFFF'
-            }
+            'editorial-light': { bg: '#F4F1EA', cardBg: '#FFFFFF', textMain: '#141518', textMuted: '#52525B', border: '#141518', shadow: '#141518', illusBg: '#F8F6F0', gridDot: '#E4E0D5', badgeBg: '#141518', badgeText: '#FFFFFF' },
+            'neo-dark': { bg: '#12141D', cardBg: '#1C1F2E', textMain: '#F8FAFC', textMuted: '#94A3B8', border: '#2A2D3D', shadow: '#0B0D13', illusBg: '#161822', gridDot: '#252938', badgeBg: '#3B82F6', badgeText: '#FFFFFF' }
         };
 
         const noiseCanvas = document.createElement('canvas');
-        noiseCanvas.width = 140;
-        noiseCanvas.height = 140;
+        noiseCanvas.width = 140; noiseCanvas.height = 140;
         const nCtx = noiseCanvas.getContext('2d');
         const imgData = nCtx.createImageData(140, 140);
         for (let i = 0; i < imgData.data.length; i += 4) {
             const val = Math.random() * 255;
-            imgData.data[i] = val;
-            imgData.data[i + 1] = val;
-            imgData.data[i + 2] = val;
-            imgData.data[i + 3] = 8;
+            imgData.data[i] = val; imgData.data[i + 1] = val; imgData.data[i + 2] = val; imgData.data[i + 3] = 8;
         }
         nCtx.putImageData(imgData, 0, 0);
 
         function roundRect(ctx, x, y, w, h, r) {
-            ctx.beginPath();
-            ctx.moveTo(x + r, y);
-            ctx.arcTo(x + w, y, x + w, y + h, r);
-            ctx.arcTo(x + w, y + h, x, y + h, r);
-            ctx.arcTo(x, y + h, x, y, r);
-            ctx.arcTo(x, y, x + w, y, r);
-            ctx.closePath();
+            ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
         }
 
         function drawEditorialCard(ctx, x, y, w, h, r, bgColor, borderColor = '#141518', shadowColor = '#141518', shadowOffset = 7) {
             ctx.save();
             if (shadowOffset > 0) {
                 ctx.fillStyle = shadowColor;
-                roundRect(ctx, x + shadowOffset, y + shadowOffset, w, h, r);
-                ctx.fill();
+                roundRect(ctx, x + shadowOffset, y + shadowOffset, w, h, r); ctx.fill();
             }
             ctx.fillStyle = bgColor;
-            roundRect(ctx, x, y, w, h, r);
-            ctx.fill();
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = borderColor;
-            ctx.stroke();
+            roundRect(ctx, x, y, w, h, r); ctx.fill();
+            ctx.lineWidth = 3; ctx.strokeStyle = borderColor; ctx.stroke();
             ctx.restore();
         }
 
         function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
             if (!text) return y;
             const words = text.split(' ');
-            let line = '';
-            let curY = y;
+            let line = ''; let curY = y;
             for (let n = 0; n < words.length; n++) {
                 const testLine = line + words[n] + ' ';
                 const metrics = ctx.measureText(testLine);
                 if (metrics.width > maxWidth && n > 0) {
-                    ctx.fillText(line.trim(), x, curY);
-                    line = words[n] + ' ';
-                    curY += lineHeight;
-                } else {
-                    line = testLine;
-                }
+                    ctx.fillText(line.trim(), x, curY); line = words[n] + ' '; curY += lineHeight;
+                } else { line = testLine; }
             }
             ctx.fillText(line.trim(), x, curY);
             return curY + lineHeight;
         }
 
-        function formatSlideNum(n) {
-            return n < 10 ? `0${n}` : `${n}`;
-        }
+        function formatSlideNum(n) { return n < 10 ? `0${n}` : `${n}`; }
 
-        // Desenha aproximações vetoriais dos logos
+        // ==========================================
+        // IMAGENS RECORTADAS EM CÍRCULO PERFEITO
+        // ==========================================
         function drawLogo(ctx, type, cx, cy, radius, themeObj) {
             ctx.save();
-            if (type === 'claude') {
-                ctx.fillStyle = '#D97757';
-                ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#FFFFFF';
-                ctx.font = `bold ${radius * 1.2}px serif`;
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('C', cx, cy + radius * 0.1);
-            } else if (type === 'chatgpt') {
-                ctx.fillStyle = '#10A37F';
-                ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = '#FFFFFF';
-                ctx.lineWidth = radius * 0.15;
+            const img = imageCache[type];
+            const size = radius * 2; 
+            
+            if (img) {
+                ctx.fillStyle = themeObj.border;
+                ctx.beginPath(); ctx.arc(cx, cy, radius + 3, 0, Math.PI * 2); ctx.fill();
+
                 ctx.beginPath();
-                for (let i = 0; i < 6; i++) {
-                    ctx.moveTo(cx, cy);
-                    const angle = (i * Math.PI) / 3;
-                    ctx.lineTo(cx + Math.cos(angle) * radius * 0.5, cy + Math.sin(angle) * radius * 0.5);
-                    ctx.arc(cx + Math.cos(angle) * radius * 0.3, cy + Math.sin(angle) * radius * 0.3, radius * 0.3, angle, angle + Math.PI);
-                }
-                ctx.stroke();
-            } else if (type === 'gemini') {
-                ctx.fillStyle = '#4285F4';
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.clip(); // Corta a imagem local para ficar redonda!
+                
+                ctx.drawImage(img, cx - radius, cy - radius, size, size);
+            } else {
+                ctx.fillStyle = '#333333';
                 ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = '#FFFFFF';
-                ctx.beginPath();
-                ctx.moveTo(cx, cy - radius * 0.6);
-                ctx.quadraticCurveTo(cx, cy, cx + radius * 0.6, cy);
-                ctx.quadraticCurveTo(cx, cy, cx, cy + radius * 0.6);
-                ctx.quadraticCurveTo(cx, cy, cx - radius * 0.6, cy);
-                ctx.quadraticCurveTo(cx, cy, cx, cy - radius * 0.6);
-                ctx.fill();
-            } else if (type === 'perplexity') {
-                ctx.fillStyle = '#2563EB';
-                ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fillRect(cx - radius * 0.3, cy - radius * 0.3, radius * 0.25, radius * 0.25);
-                ctx.fillRect(cx + radius * 0.05, cy - radius * 0.3, radius * 0.25, radius * 0.25);
-                ctx.fillRect(cx - radius * 0.3, cy + radius * 0.05, radius * 0.25, radius * 0.25);
-                ctx.fillRect(cx + radius * 0.05, cy + radius * 0.05, radius * 0.25, radius * 0.25);
-            } else if (type === 'notebooklm') {
-                ctx.fillStyle = '#A855F7';
-                ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fillRect(cx - radius * 0.4, cy - radius * 0.4, radius * 0.8, radius * 0.8);
-                ctx.fillStyle = '#A855F7';
-                ctx.fillRect(cx - radius * 0.2, cy - radius * 0.2, radius * 0.4, radius * 0.1);
-                ctx.fillRect(cx - radius * 0.2, cy, radius * 0.4, radius * 0.1);
-            } else if (type === 'copilot') {
-                ctx.fillStyle = themeObj.cardBg === '#FFFFFF' ? '#171515' : '#333333';
-                ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#FFFFFF';
-                ctx.font = `bold ${radius}px "Space Grotesk"`;
+                ctx.font = `bold ${radius * 0.5}px sans-serif`;
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('💻', cx, cy);
-            } else if (type === 'gamma') {
-                ctx.fillStyle = '#F43F5E';
-                ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fillRect(cx - radius * 0.3, cy + radius * 0.1, radius * 0.2, radius * 0.3);
-                ctx.fillRect(cx, cy - radius * 0.2, radius * 0.2, radius * 0.6);
-                ctx.fillRect(cx + radius * 0.3, cy - radius * 0.4, radius * 0.2, radius * 0.8);
-            } else if (type === 'capcut') {
-                ctx.fillStyle = themeObj.cardBg === '#FFFFFF' ? '#18181B' : '#E4E4E7';
-                ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = themeObj.cardBg === '#FFFFFF' ? '#FFFFFF' : '#18181B';
-                ctx.beginPath();
-                ctx.moveTo(cx - radius * 0.2, cy - radius * 0.3);
-                ctx.lineTo(cx + radius * 0.4, cy);
-                ctx.lineTo(cx - radius * 0.2, cy + radius * 0.3);
-                ctx.fill();
-            } else if (type === 'canva') {
-                const grad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
-                grad.addColorStop(0, '#06B6D4');
-                grad.addColorStop(1, '#8B5CF6');
-                ctx.fillStyle = grad;
-                ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#FFFFFF';
-                ctx.font = `bold ${radius * 1.2}px "Space Grotesk"`;
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('C', cx, cy + radius * 0.1);
+                ctx.fillText('IMG', cx, cy);
             }
             ctx.restore();
         }
@@ -446,15 +286,12 @@
         function drawVisualIllustration(ctx, type, x, y, w, h, accent, themeObj) {
             ctx.save();
             drawEditorialCard(ctx, x, y, w, h, 22, themeObj.illusBg, themeObj.border, themeObj.shadow, 8);
-            roundRect(ctx, x, y, w, h, 22);
-            ctx.clip();
+            roundRect(ctx, x, y, w, h, 22); ctx.clip();
 
             ctx.fillStyle = themeObj.gridDot;
             for (let gx = x + 24; gx < x + w; gx += 28) {
                 for (let gy = y + 24; gy < y + h; gy += 28) {
-                    ctx.beginPath();
-                    ctx.arc(gx, gy, 1.8, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.beginPath(); ctx.arc(gx, gy, 1.8, 0, Math.PI * 2); ctx.fill();
                 }
             }
 
@@ -470,10 +307,14 @@
                 tools.forEach((t, i) => {
                     const col = i % 3;
                     const row = Math.floor(i / 3);
+                    
+                    // SOLUÇÃO DO ALINHAMENTO DA CAPA
+                    // A grade agora é calculada usando o centro exato 'cy' da caixa!
                     const tx = cx - 210 + col * 210;
-                    const ty = y + 100 + row * 150;
+                    const ty = cy - 190 + row * 160; 
+                    
                     drawLogo(ctx, t.id, tx, ty, 45, themeObj);
-                    ctx.fillStyle = '#141518';
+                    ctx.fillStyle = themeObj.textMain; // Cor do texto agora respeita o dark mode!
                     ctx.font = '800 18px "Space Grotesk", sans-serif';
                     ctx.textAlign = 'center';
                     ctx.fillText(t.name, tx, ty + 75);
@@ -485,16 +326,14 @@
                 ctx.fillStyle = themeObj.cardBg;
                 roundRect(ctx, x + 80, cy + 130, w - 160, 60, 12);
                 ctx.fill();
-                ctx.strokeStyle = themeObj.border;
-                ctx.lineWidth = 2;
-                ctx.stroke();
+                ctx.strokeStyle = themeObj.border; ctx.lineWidth = 2; ctx.stroke();
 
                 ctx.fillStyle = themeObj.textMain;
                 ctx.font = '800 24px "Space Grotesk", sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText(`Ferramenta: ${logoId.charAt(0).toUpperCase() + logoId.slice(1)}`, cx, cy + 168);
             } else if (type === 'outro_ai') {
-                ctx.fillStyle = '#141518';
+                ctx.fillStyle = themeObj.textMain;
                 ctx.font = '800 32px "Space Grotesk", sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('As IAs trabalham para você!', cx, cy - 40);
@@ -512,111 +351,79 @@
             const themeObj = themes[currentTheme];
             const userHandle = document.getElementById('handleInput').value || '@seu.perfil.tech';
 
-            ctx.fillStyle = themeObj.bg;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = themeObj.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = ctx.createPattern(noiseCanvas, 'repeat'); ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            ctx.fillStyle = ctx.createPattern(noiseCanvas, 'repeat');
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.fillStyle = themeObj.cardBg;
-            ctx.fillRect(0, 0, canvas.width, 140);
-            ctx.lineWidth = 4;
-            ctx.strokeStyle = themeObj.border;
-            ctx.beginPath();
-            ctx.moveTo(0, 140);
-            ctx.lineTo(canvas.width, 140);
-            ctx.stroke();
+            ctx.fillStyle = themeObj.cardBg; ctx.fillRect(0, 0, canvas.width, 140);
+            ctx.lineWidth = 4; ctx.strokeStyle = themeObj.border;
+            ctx.beginPath(); ctx.moveTo(0, 140); ctx.lineTo(canvas.width, 140); ctx.stroke();
 
             if (data.type === 'cover' || data.type === 'outro') {
                 drawEditorialCard(ctx, 80, 48, 440, 50, 12, data.accent, themeObj.border, themeObj.shadow, 4);
-                ctx.fillStyle = '#FFFFFF';
-                ctx.font = '800 18px "JetBrains Mono", monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText(data.badge, 300, 80);
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center'; ctx.fillText(data.badge, 300, 80);
             } else if (data.type === 'tool') {
                 drawEditorialCard(ctx, 80, 48, 110, 50, 12, data.accent, themeObj.border, themeObj.shadow, 4);
-                ctx.fillStyle = '#FFFFFF';
-                ctx.font = '800 24px "JetBrains Mono", monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText(data.num, 135, 82);
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 24px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center'; ctx.fillText(data.num, 135, 82);
 
                 drawEditorialCard(ctx, 210, 48, 440, 50, 12, themeObj.cardBg, themeObj.border, themeObj.shadow, 4);
-                ctx.fillStyle = themeObj.textMain;
-                ctx.font = '800 18px "JetBrains Mono", monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText(data.tag, 430, 81);
+                ctx.fillStyle = themeObj.textMain; ctx.font = '800 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center'; ctx.fillText(data.tag, 430, 81);
             }
 
-            ctx.fillStyle = themeObj.textMuted;
-            ctx.font = '700 15px "JetBrains Mono", monospace';
-            ctx.textAlign = 'right';
-            ctx.fillText(`${currentIndex + 1} / 11 →`, canvas.width - 80, 80);
+            ctx.fillStyle = themeObj.textMuted; ctx.font = '700 15px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right'; ctx.fillText(`${currentIndex + 1} / 11 →`, canvas.width - 80, 80);
 
             if (data.type === 'cover') {
-                ctx.fillStyle = themeObj.textMain;
-                ctx.font = '800 58px "Space Grotesk", sans-serif';
-                ctx.textAlign = 'left';
+                ctx.fillStyle = themeObj.textMain; ctx.font = '800 58px "Space Grotesk", sans-serif'; ctx.textAlign = 'left';
                 let nextY = drawWrappedText(ctx, data.title, 80, 240, canvas.width - 160, 68);
 
-                ctx.fillStyle = themeObj.textMuted;
-                ctx.font = '600 24px "Inter", sans-serif';
+                ctx.fillStyle = themeObj.textMuted; ctx.font = '600 24px "Inter", sans-serif';
                 drawWrappedText(ctx, data.subtitle, 80, nextY + 20, canvas.width - 160, 36);
 
                 drawVisualIllustration(ctx, data.visualType, 80, 540, canvas.width - 160, 650, data.accent, themeObj);
 
             } else if (data.type === 'tool') {
-                ctx.fillStyle = themeObj.textMain;
-                ctx.font = '800 54px "Space Grotesk", sans-serif';
-                ctx.textAlign = 'left';
+                ctx.fillStyle = themeObj.textMain; ctx.font = '800 54px "Space Grotesk", sans-serif'; ctx.textAlign = 'left';
                 let nextY = drawWrappedText(ctx, data.title, 80, 220, canvas.width - 160, 60);
 
-                ctx.fillStyle = themeObj.textMuted;
-                ctx.font = '700 26px "Inter", sans-serif';
+                ctx.fillStyle = themeObj.textMuted; ctx.font = '700 26px "Inter", sans-serif';
                 nextY = drawWrappedText(ctx, data.subtitle, 80, nextY + 15, canvas.width - 160, 36);
 
                 drawEditorialCard(ctx, 80, nextY + 30, canvas.width - 160, 260, 18, themeObj.cardBg, themeObj.border, themeObj.shadow, 6);
                 
-                ctx.fillStyle = themeObj.textMain;
-                ctx.font = '600 22px "Inter", sans-serif';
+                ctx.fillStyle = themeObj.textMain; ctx.font = '600 22px "Inter", sans-serif';
                 drawWrappedText(ctx, `• ${data.p1}`, 120, nextY + 80, canvas.width - 240, 32);
                 drawWrappedText(ctx, `• ${data.p2}`, 120, nextY + 125, canvas.width - 240, 32);
                 drawWrappedText(ctx, `• ${data.p3}`, 120, nextY + 170, canvas.width - 240, 32);
                 drawWrappedText(ctx, `• ${data.p4}`, 120, nextY + 215, canvas.width - 240, 32);
 
                 drawEditorialCard(ctx, 80, nextY + 320, canvas.width - 160, 80, 14, '#FEF3C7', themeObj.border, themeObj.shadow, 4);
-                ctx.fillStyle = '#B45309';
-                ctx.font = '700 20px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#B45309'; ctx.font = '700 20px "JetBrains Mono", monospace';
                 ctx.fillText(`💡 Ideal para: ${data.idealFor}`, 120, nextY + 368);
 
                 drawVisualIllustration(ctx, data.visualType, 80, nextY + 440, canvas.width - 160, 380, data.accent, themeObj);
 
             } else if (data.type === 'outro') {
-                ctx.fillStyle = themeObj.textMain;
-                ctx.font = '800 48px "Space Grotesk", sans-serif';
-                ctx.textAlign = 'left';
+                ctx.fillStyle = themeObj.textMain; ctx.font = '800 48px "Space Grotesk", sans-serif'; ctx.textAlign = 'left';
                 let nextY = drawWrappedText(ctx, data.title, 80, 200, canvas.width - 160, 58);
 
-                ctx.fillStyle = themeObj.textMuted;
-                ctx.font = '600 22px "Inter", sans-serif';
+                ctx.fillStyle = themeObj.textMuted; ctx.font = '600 22px "Inter", sans-serif';
                 drawWrappedText(ctx, data.subtitle, 80, nextY + 10, canvas.width - 160, 34);
 
                 drawVisualIllustration(ctx, data.visualType, 80, nextY + 140, canvas.width - 160, 350, data.accent, themeObj);
 
                 drawEditorialCard(ctx, 80, nextY + 540, canvas.width - 160, 110, 16, data.accent, themeObj.border, themeObj.shadow, 6);
-                ctx.fillStyle = '#FFFFFF';
-                ctx.font = '800 24px "Space Grotesk", sans-serif';
-                ctx.textAlign = 'center';
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 24px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText(data.ctaQuestion, canvas.width / 2, nextY + 605);
 
-                ctx.fillStyle = themeObj.textMuted;
-                ctx.font = '700 18px "JetBrains Mono", monospace';
+                ctx.fillStyle = themeObj.textMuted; ctx.font = '700 18px "JetBrains Mono", monospace';
                 ctx.fillText(data.footerNote, canvas.width / 2, nextY + 700);
             }
 
-            ctx.fillStyle = themeObj.textMuted;
-            ctx.font = '700 16px "JetBrains Mono", monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText(userHandle, canvas.width / 2, canvas.height - 35);
+            ctx.fillStyle = themeObj.textMuted; ctx.font = '700 16px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.fillText(userHandle, canvas.width / 2, canvas.height - 35);
         }
 
         function updateUI() {
@@ -632,21 +439,19 @@
             const fieldsContainer = document.getElementById('editorFields');
             fieldsContainer.innerHTML = '';
 
-            const createInput = (label, key, val) => {
-                return `
-                    <div>
-                        <label class="text-[11px] font-mono text-zinc-400 block mb-1">${label}</label>
-                        <input type="text" value="${val}" oninput="updateSlideField('${key}', this.value)"
-                            class="w-full bg-black/40 border border-white/10 rounded px-2.5 py-1.5 text-white text-xs font-medium focus:outline-none focus:border-blue-500">
-                    </div>
-                `;
-            };
+            const createInput = (label, key, val) => `
+                <div>
+                    <label class="text-[11px] font-mono text-zinc-400 block mb-1">${label}</label>
+                    <input type="text" value="${val}" oninput="updateSlideField('${key}', this.value)"
+                        class="w-full bg-black/40 border border-white/10 rounded px-2.5 py-1.5 text-white text-xs font-medium focus:outline-none focus:border-blue-500">
+                </div>
+            `;
 
             if (data.type === 'cover' || data.type === 'outro') {
                 fieldsContainer.innerHTML += createInput('Título Principal', 'title', data.title);
-                fieldsContainer.innerHTML += createInput('Subtítulo / Descrição', 'subtitle', data.subtitle);
+                fieldsContainer.innerHTML += createInput('Subtítulo', 'subtitle', data.subtitle);
             } else if (data.type === 'tool') {
-                fieldsContainer.innerHTML += createInput('Nome da Ferramenta', 'title', data.title);
+                fieldsContainer.innerHTML += createInput('Ferramenta', 'title', data.title);
                 fieldsContainer.innerHTML += createInput('Subtítulo', 'subtitle', data.subtitle);
                 fieldsContainer.innerHTML += createInput('Tópico 1', 'p1', data.p1);
                 fieldsContainer.innerHTML += createInput('Tópico 2', 'p2', data.p2);
@@ -659,54 +464,27 @@
             renderCanvas();
         }
 
-        function updateSlideField(key, val) {
-            slidesData[currentIndex][key] = val;
-            renderCanvas();
-        }
+        function updateSlideField(key, val) { slidesData[currentIndex][key] = val; renderCanvas(); }
 
         function renderThumbnails() {
             const thumbContainer = document.getElementById('slideThumbnails');
             thumbContainer.innerHTML = '';
             slidesData.forEach((s, i) => {
                 const btn = document.createElement('button');
-                btn.className = `px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border ${
-                    i === currentIndex 
-                        ? 'bg-blue-500 text-white border-blue-500 shadow-md' 
-                        : 'bg-[#161822] text-zinc-400 border-white/10 hover:text-white hover:bg-zinc-800'
-                }`;
+                btn.className = `px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border ${i === currentIndex ? 'bg-blue-500 text-white border-blue-500 shadow-md' : 'bg-[#161822] text-zinc-400 border-white/10 hover:text-white hover:bg-zinc-800'}`;
                 btn.textContent = formatSlideNum(i + 1);
-                btn.onclick = () => {
-                    currentIndex = i;
-                    updateUI();
-                };
+                btn.onclick = () => { currentIndex = i; updateUI(); };
                 thumbContainer.appendChild(btn);
             });
         }
 
-        function nextSlide() {
-            if (currentIndex < slidesData.length - 1) {
-                currentIndex++;
-                updateUI();
-            }
-        }
-
-        function prevSlide() {
-            if (currentIndex > 0) {
-                currentIndex--;
-                updateUI();
-            }
-        }
+        function nextSlide() { if (currentIndex < slidesData.length - 1) { currentIndex++; updateUI(); } }
+        function prevSlide() { if (currentIndex > 0) { currentIndex--; updateUI(); } }
 
         function setTheme(themeName) {
             currentTheme = themeName;
-            document.getElementById('btn-theme-light').className = themeName === 'editorial-light' 
-                ? 'px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold' 
-                : 'px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white';
-            
-            document.getElementById('btn-theme-dark').className = themeName === 'neo-dark' 
-                ? 'px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold' 
-                : 'px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white';
-            
+            document.getElementById('btn-theme-light').className = themeName === 'editorial-light' ? 'px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold' : 'px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white';
+            document.getElementById('btn-theme-dark').className = themeName === 'neo-dark' ? 'px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold' : 'px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white';
             renderCanvas();
         }
 
@@ -721,35 +499,21 @@
             const originalIndex = currentIndex;
             const btn = document.getElementById('btnDownloadAll');
             const originalText = btn.innerHTML;
-            btn.innerHTML = `<span>Gerando 11 PNGs...</span>`;
-            btn.disabled = true;
+            btn.innerHTML = `<span>Gerando 11 PNGs...</span>`; btn.disabled = true;
 
             for (let i = 0; i < slidesData.length; i++) {
-                currentIndex = i;
-                updateUI();
-                await new Promise(resolve => setTimeout(resolve, 150));
-                
+                currentIndex = i; updateUI(); await new Promise(resolve => setTimeout(resolve, 150));
                 const link = document.createElement('a');
                 link.download = `carrossel_ia_slide_${formatSlideNum(i + 1)}.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
+                link.href = canvas.toDataURL('image/png'); link.click();
                 await new Promise(resolve => setTimeout(resolve, 150));
             }
-
-            currentIndex = originalIndex;
-            updateUI();
-            btn.innerHTML = originalText;
-            btn.disabled = false;
+            currentIndex = originalIndex; updateUI();
+            btn.innerHTML = originalText; btn.disabled = false;
         }
 
-        window.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowRight') nextSlide();
-            if (e.key === 'ArrowLeft') prevSlide();
-        });
-
-        window.onload = function() {
-            updateUI();
-        };
+        window.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') nextSlide(); if (e.key === 'ArrowLeft') prevSlide(); });
+        window.onload = function() { updateUI(); };
     </script>
 </body>
 </html>
