@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estúdio de Carrossel — Git e GitHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090A0F;
+            color: #F4F1EA;
+        }
+        .canvas-shadow {
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #12131A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2A2D3D;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3E435B;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-orange-500 selection:text-black">
+
+    <!-- Top Header / Controls -->
+    <header class="border-b border-white/10 bg-[#0D0E15]/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#F05032] text-white flex items-center justify-center font-bold font-mono text-lg shadow-inner">
+                    ⚡
+                </div>
+                <div>
+                    <h1 class="font-bold text-base tracking-tight text-white flex items-center gap-2">
+                        Carrossel Studio <span class="text-xs font-mono uppercase px-2 py-0.5 rounded bg-white/10 text-orange-300">Git vs GitHub</span>
+                    </h1>
+                    <p class="text-xs text-zinc-400">7 slides prontos em formato retrato do Instagram (1080×1350 px)</p>
+                </div>
+            </div>
+
+            <!-- Customization & Export Actions -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center bg-[#161822] border border-white/10 rounded-lg px-3 py-1.5 text-sm">
+                    <span class="text-zinc-400 text-xs font-mono mr-2">Seu @:</span>
+                    <input id="handleInput" type="text" value="@seu.perfil.tech" 
+                        class="bg-transparent text-white font-mono text-xs focus:outline-none w-36"
+                        placeholder="@seu.perfil" oninput="renderCanvas()">
+                </div>
+
+                <div class="flex items-center bg-[#161822] border border-white/10 rounded-lg p-1 text-xs font-medium">
+                    <button onclick="setTheme('editorial-light')" id="btn-theme-light" class="px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold">
+                        Editorial (Claro)
+                    </button>
+                    <button onclick="setTheme('neo-dark')" id="btn-theme-dark" class="px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white">
+                        Dev Dark
+                    </button>
+                </div>
+
+                <button onclick="downloadCurrentSlide()" class="flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white border border-white/10 text-xs font-semibold px-3.5 py-2 rounded-lg transition-all active:scale-95">
+                    <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    Baixar Slide <span id="btnSlideNum" class="font-mono">1</span>
+                </button>
+
+                <button onclick="downloadAllSlides()" id="btnDownloadAll" class="flex items-center gap-2 bg-orange-500 hover:bg-orange-400 text-black text-xs font-bold px-4 py-2 rounded-lg transition-all shadow-lg shadow-orange-500/10 active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span>Baixar Todos (7 PNGs)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col lg:flex-row items-center justify-center gap-8 max-w-7xl w-full mx-auto px-4 py-6">
+        
+        <div class="flex items-center justify-center gap-4 w-full lg:w-auto">
+            <button onclick="prevSlide()" class="p-3 rounded-full bg-[#161822] hover:bg-zinc-800 border border-white/10 text-white transition disabled:opacity-30" id="prevBtn" title="Slide Anterior">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+
+            <div class="relative group">
+                <canvas id="carouselCanvas" width="1080" height="1350" 
+                    class="w-[330px] sm:w-[400px] md:w-[432px] aspect-[4/5] rounded-xl canvas-shadow transition-transform duration-200">
+                </canvas>
+                <div class="absolute top-3 right-3 bg-black/75 backdrop-blur-md text-[11px] font-mono text-zinc-300 px-2.5 py-1 rounded-md border border-white/10 pointer-events-none">
+                    1080 × 1350 px
+                </div>
+            </div>
+
+            <button onclick="nextSlide()" class="p-3 rounded-full bg-[#161822] hover:bg-zinc-800 border border-white/10 text-white transition disabled:opacity-30" id="nextBtn" title="Próximo Slide">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="w-full lg:w-80 bg-[#12141D] border border-white/10 rounded-xl p-5 flex flex-col gap-4 self-stretch justify-between">
+            <div>
+                <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                    <span class="text-xs font-mono uppercase tracking-wider text-orange-400" id="inspectorTag">SLIDE 01 / 07</span>
+                    <span class="text-xs text-zinc-400" id="inspectorType">Capa</span>
+                </div>
+
+                <h2 class="font-bold text-white text-base mb-1" id="inspectorTitle">Capa do Carrossel</h2>
+                <p class="text-xs text-zinc-400 leading-relaxed mb-4">
+                    Design editorial com diagramas vetoriais explicando Git vs GitHub passo a passo.
+                </p>
+
+                <div id="editorFields" class="space-y-3 text-xs">
+                    <!-- Gerado dinamicamente -->
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-white/10 flex flex-col gap-2">
+                <div class="text-[11px] text-zinc-400 flex items-center justify-between">
+                    <span>Navegue pelas setas <kbd class="px-1.5 py-0.5 bg-black/50 rounded border border-white/10 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 bg-black/50 rounded border border-white/10 font-mono">→</kbd></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Thumbnail Navigation Bar -->
+    <footer class="bg-[#0D0E15] border-t border-white/10 py-3 px-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-start md:justify-center gap-2.5 overflow-x-auto pb-1" id="slideThumbnails">
+            <!-- Gerado dinamicamente -->
+        </div>
+    </footer>
+
+    <script>
+        const slidesData = [
+            {
+                id: 1,
+                type: 'cover',
+                badge: 'CONTROLE DE VERSÃO & NUVEM',
+                title: 'Git e GitHub são a mesma coisa? 🤔',
+                subtitle: 'Se você quer aprender programação, precisa entender essa diferença!',
+                accent: '#F05032',
+                visualType: 'cover_git'
+            },
+            {
+                id: 2,
+                type: 'concept',
+                num: '01',
+                tag: 'CONTROLE DE VERSÃO',
+                title: 'O que é Git?',
+                p1: 'Git é um sistema de controle de versão que registra as mudanças feitas nos arquivos de um projeto.',
+                p2: 'Com ele, você consegue acompanhar o histórico do código e recuperar versões anteriores.',
+                cmd: '$ git init • git status • git log',
+                accent: '#F05032',
+                visualType: 'what_is_git'
+            },
+            {
+                id: 3,
+                type: 'concept',
+                num: '02',
+                tag: 'PLATAFORMA ONLINE',
+                title: 'E o que é GitHub?',
+                p1: 'GitHub é uma plataforma online que hospeda repositórios Git e facilita o trabalho colaborativo entre desenvolvedores.',
+                p2: 'Permite compartilhar código, revisar alterações em equipe e contribuir em projetos de qualquer lugar.',
+                cmd: 'github.com • Repositórios • Pull Requests',
+                accent: '#6E40C9',
+                visualType: 'what_is_github'
+            },
+            {
+                id: 4,
+                type: 'comparison',
+                num: '03',
+                tag: 'COMPARATIVO DIRETO',
+                title: 'Qual é a diferença?',
+                item1Title: 'Git',
+                item1Desc: 'Controla as versões do projeto.',
+                item2Title: 'GitHub',
+                item2Desc: 'Permite hospedar, compartilhar e colaborar em projetos usando Git.',
+                accent: '#0284C7',
+                visualType: 'diff_git_github'
+            },
+            {
+                id: 5,
+                type: 'concept',
+                num: '04',
+                tag: 'HISTÓRICO DO PROJETO',
+                title: 'O que são commits?',
+                p1: 'São registros de alterações no projeto.',
+                p2: 'Cada commit representa um conjunto de mudanças salvo no histórico.',
+                cmd: '$ git commit -m "feat: cria tela de login"',
+                accent: '#10B981',
+                visualType: 'what_are_commits'
+            },
+            {
+                id: 6,
+                type: 'concept',
+                num: '05',
+                tag: 'TRABALHO ISOLADO & SEGURO',
+                title: 'E o que são branches?',
+                p1: 'São ramificações que permitem desenvolver funcionalidades ou testar mudanças...',
+                p2: '...sem trabalhar diretamente na linha principal do projeto.',
+                cmd: '$ git checkout -b nova-funcionalidade',
+                accent: '#F59E0B',
+                visualType: 'what_are_branches'
+            },
+            {
+                id: 7,
+                type: 'outro',
+                badge: 'RESUMO & PRÁTICA',
+                title: 'Agora você já sabe a diferença! 🚀',
+                subtitle: 'Você já usa Git e GitHub ou ainda está aprendendo?',
+                ctaQuestion: 'Comenta aqui e salva este post para consultar depois!',
+                footerNote: 'Compartilhe com quem também está aprendendo programação!',
+                accent: '#F05032',
+                visualType: 'outro_git'
+            }
+        ];
+
+        let currentIndex = 0;
+        let currentTheme = 'editorial-light';
+        const canvas = document.getElementById('carouselCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const themes = {
+            'editorial-light': {
+                bg: '#F4F1EA',
+                cardBg: '#FFFFFF',
+                textMain: '#141518',
+                textMuted: '#52525B',
+                border: '#141518',
+                shadow: '#141518',
+                illusBg: '#F8F6F0',
+                gridDot: '#E4E0D5',
+                badgeBg: '#141518',
+                badgeText: '#FFFFFF'
+            },
+            'neo-dark': {
+                bg: '#12141D',
+                cardBg: '#1C1F2E',
+                textMain: '#F8FAFC',
+                textMuted: '#94A3B8',
+                border: '#2A2D3D',
+                shadow: '#0B0D13',
+                illusBg: '#161822',
+                gridDot: '#252938',
+                badgeBg: '#F05032',
+                badgeText: '#FFFFFF'
+            }
+        };
+
+        const noiseCanvas = document.createElement('canvas');
+        noiseCanvas.width = 140;
+        noiseCanvas.height = 140;
+        const nCtx = noiseCanvas.getContext('2d');
+        const imgData = nCtx.createImageData(140, 140);
+        for (let i = 0; i < imgData.data.length; i += 4) {
+            const val = Math.random() * 255;
+            imgData.data[i] = val;
+            imgData.data[i + 1] = val;
+            imgData.data[i + 2] = val;
+            imgData.data[i + 3] = 7;
+        }
+        nCtx.putImageData(imgData, 0, 0);
+
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function drawEditorialCard(ctx, x, y, w, h, r, bgColor, borderColor = '#141518', shadowColor = '#141518', shadowOffset = 7) {
+            ctx.save();
+            if (shadowOffset > 0) {
+                ctx.fillStyle = shadowColor;
+                roundRect(ctx, x + shadowOffset, y + shadowOffset, w, h, r);
+                ctx.fill();
+            }
+            ctx.fillStyle = bgColor;
+            roundRect(ctx, x, y, w, h, r);
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = borderColor;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+            if (!text) return y;
+            const words = text.split(' ');
+            let line = '';
+            let curY = y;
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                const metrics = ctx.measureText(testLine);
+                if (metrics.width > maxWidth && n > 0) {
+                    ctx.fillText(line.trim(), x, curY);
+                    line = words[n] + ' ';
+                    curY += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line.trim(), x, curY);
+            return curY + lineHeight;
+        }
+
+        function formatSlideNum(n) {
+            return n < 10 ? `0${n}` : `${n}`;
+        }
+
+        function drawVisualIllustration(ctx, type, x, y, w, h, accent, themeObj) {
+            ctx.save();
+            drawEditorialCard(ctx, x, y, w, h, 22, themeObj.illusBg, themeObj.border, themeObj.shadow, 8);
+
+            roundRect(ctx, x, y, w, h, 22);
+            ctx.clip();
+
+            ctx.fillStyle = themeObj.gridDot;
+            for (let gx = x + 24; gx < x + w; gx += 28) {
+                for (let gy = y + 24; gy < y + h; gy += 28) {
+                    ctx.beginPath();
+                    ctx.arc(gx, gy, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            const cx = x + w / 2;
+            const cy = y + h / 2;
+
+            if (type === 'cover_git') {
+                drawEditorialCard(ctx, cx - 340, y + 60, 300, 380, 20, '#FFFFFF', '#141518', '#F05032', 6);
+                ctx.font = '60px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('⚡', cx - 190, y + 140);
+                ctx.fillStyle = '#141518';
+                ctx.font = '800 28px "Space Grotesk", sans-serif';
+                ctx.fillText('Git (Local)', cx - 190, y + 210);
+                ctx.fillStyle = '#52525B';
+                ctx.font = '600 16px "JetBrains Mono", monospace';
+                ctx.fillText('Histórico & Versões', cx - 190, y + 250);
+
+                ctx.fillStyle = '#141518';
+                ctx.font = '800 36px "JetBrains Mono", monospace';
+                ctx.fillText('≠', cx, cy + 20);
+
+                drawEditorialCard(ctx, cx + 40, y + 60, 300, 380, 20, '#1E1B4B', '#141518', '#6E40C9', 6);
+                ctx.font = '600 60px sans-serif';
+                ctx.fillText('🐱', cx + 190, y + 140);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 28px "Space Grotesk", sans-serif';
+                ctx.fillText('GitHub (Nuvem)', cx + 190, y + 210);
+                ctx.fillStyle = '#C4B5FD';
+                ctx.font = '600 16px "JetBrains Mono", monospace';
+                ctx.fillText('Colaboração & Web', cx + 190, y + 250);
+
+            } else if (type === 'what_is_git') {
+                drawEditorialCard(ctx, x + 60, y + 50, w - 120, h - 100, 20, '#1E293B', '#141518', '#F05032', 8);
+                ctx.fillStyle = '#0F172A';
+                roundRect(ctx, x + 60, y + 50, w - 120, 50, 16);
+                ctx.fill();
+                ['#EF4444', '#F59E0B', '#10B981'].forEach((c, i) => {
+                    ctx.fillStyle = c;
+                    ctx.beginPath();
+                    ctx.arc(x + 90 + i * 24, y + 75, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.fillStyle = '#94A3B8';
+                ctx.font = '700 16px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('git log --oneline', x + 180, y + 81);
+
+                const commits = [
+                    { hash: 'a1b2c3d', msg: 'feat: adiciona botão de cadastro', col: '#38BDF8' },
+                    { hash: 'e4f5g6h', msg: 'fix: corrige bug de estilo no menu', col: '#F472B6' },
+                    { hash: 'i7j8k9l', msg: 'docs: atualiza o readme inicial', col: '#A7F3D0' }
+                ];
+                commits.forEach((cm, i) => {
+                    ctx.fillStyle = cm.col;
+                    ctx.font = '700 18px "JetBrains Mono", monospace';
+                    ctx.fillText(`${cm.hash} → ${cm.msg}`, x + 100, y + 155 + i * 55);
+                });
+
+            } else if (type === 'what_is_github') {
+                drawEditorialCard(ctx, x + 60, y + 45, w - 120, h - 90, 20, '#FFFFFF', '#141518', '#6E40C9', 8);
+                ctx.fillStyle = '#1E1B4B';
+                roundRect(ctx, x + 60, y + 45, w - 120, 70, 16);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 22px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('🐙 github.com/dev/projeto-web', x + 90, y + 88);
+
+                const features = [
+                    { t: 'Repositório Remoto na Nuvem', icon: '☁️', bg: '#EDE9FE' },
+                    { t: 'Pull Requests & Code Review', icon: '🔀', bg: '#E0F2FE' },
+                    { t: 'Trabalho em Equipe Global', icon: '🌍', bg: '#DCFCE7' }
+                ];
+                features.forEach((f, i) => {
+                    const fy = y + 140 + i * 78;
+                    ctx.fillStyle = f.bg;
+                    roundRect(ctx, x + 90, fy, w - 180, 64, 12);
+                    ctx.fill();
+                    ctx.strokeStyle = '#141518';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    ctx.font = '28px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(f.icon, x + 130, fy + 41);
+
+                    ctx.fillStyle = '#141518';
+                    ctx.font = '800 18px "Space Grotesk", sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(f.t, x + 175, fy + 38);
+                });
+
+            } else if (type === 'diff_git_github') {
+                drawEditorialCard(ctx, x + 50, y + 50, 420, h - 100, 18, '#FFFFFF', '#141518', '#F05032', 6);
+                ctx.font = '50px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('💻', x + 260, y + 130);
+                ctx.fillStyle = '#141518';
+                ctx.font = '800 24px "Space Grotesk", sans-serif';
+                ctx.fillText('Git (Ferramenta Local)', x + 260, y + 185);
+                ctx.fillStyle = '#52525B';
+                ctx.font = '600 16px "Inter", sans-serif';
+                drawWrappedText(ctx, 'Roda no seu computador. Gerencia o histórico, commits e versões offline.', x + 260, y + 225, 360, 26);
+
+                drawEditorialCard(ctx, x + 510, y + 50, 420, h - 100, 18, '#1E1B4B', '#141518', '#6E40C9', 6);
+                ctx.font = '50px sans-serif';
+                ctx.fillText('☁️', x + 720, y + 130);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 24px "Space Grotesk", sans-serif';
+                ctx.fillText('GitHub (Nuvem)', x + 720, y + 185);
+                ctx.fillStyle = '#C4B5FD';
+                ctx.font = '600 16px "Inter", sans-serif';
+                drawWrappedText(ctx, 'Roda na web. Hospeda repositórios, facilita code review e trabalho em equipe.', x + 720, y + 225, 360, 26);
+
+            } else if (type === 'what_are_commits') {
+                drawEditorialCard(ctx, x + 60, y + 50, w - 120, h - 100, 18, '#FFFFFF', '#141518', '#10B981', 8);
+                ctx.fillStyle = '#ECFDF5';
+                roundRect(ctx, x + 90, y + 80, w - 180, 80, 14);
+                ctx.fill();
+                ctx.strokeStyle = '#141518';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#065F46';
+                ctx.font = '800 22px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('📦 O que é um Commit?', cx, y + 128);
+
+                const timeline = [
+                    { step: '1. Modifique arquivos', icon: '📝' },
+                    { step: '2. git add (selecione)', icon: '➕' },
+                    { step: '3. git commit (salve)', icon: '💾' }
+                ];
+                timeline.forEach((tm, i) => {
+                    const tx = x + 90 + i * 290;
+                    drawEditorialCard(ctx, tx, y + 195, 270, 140, 14, '#141518', '#141518', '#10B981', 5);
+                    ctx.font = '34px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(tm.icon, tx + 135, y + 245);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = '700 16px "JetBrains Mono", monospace';
+                    ctx.fillText(tm.step, tx + 135, y + 300);
+                });
+
+            } else if (type === 'what_are_branches') {
+                drawEditorialCard(ctx, x + 60, y + 50, w - 120, h - 100, 18, '#FFFFFF', '#141518', '#F59E0B', 8);
+                
+                // Branch main line
+                ctx.strokeStyle = '#3B82F6';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.moveTo(x + 120, cy - 40);
+                ctx.lineTo(x + w - 120, cy - 40);
+                ctx.stroke();
+
+                // Branch feature line (curved up)
+                ctx.strokeStyle = '#F59E0B';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.moveTo(x + 300, cy - 40);
+                ctx.quadraticCurveTo(x + 500, cy - 140, x + 700, cy - 40);
+                ctx.stroke();
+
+                ctx.fillStyle = '#141518';
+                ctx.font = '800 20px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('main (Linha Principal)', x + 120, cy - 65);
+                ctx.fillText('branch: nova-feature (Testes isolados)', x + 440, cy - 150);
+
+            } else if (type === 'outro_git') {
+                const badges = ['⚡ Git', '🐱 GitHub', '📦 Commits', '🔀 Branches', '🚀 Deploy'];
+                badges.forEach((b, i) => {
+                    const bx = x + 65 + (i % 3) * 280;
+                    const by = y + 85 + Math.floor(i / 3) * 145;
+                    drawEditorialCard(ctx, bx, by, 240, 100, 16, '#FFFFFF', '#141518', '#F05032', 5);
+                    ctx.fillStyle = '#141518';
+                    ctx.font = '800 22px "Space Grotesk", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(b, bx + 120, by + 58);
+                });
+            }
+
+            ctx.restore();
+        }
+
+        function renderCanvas() {
+            const data = slidesData[currentIndex];
+            const themeObj = themes[currentTheme];
+            const userHandle = document.getElementById('handleInput').value || '@seu.perfil.tech';
+
+            // Fundo principal
+            ctx.fillStyle = themeObj.bg;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Textura sutil de papel/granulado
+            ctx.fillStyle = ctx.createPattern(noiseCanvas, 'repeat');
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Barra de cabeçalho do slide
+            ctx.fillStyle = themeObj.cardBg;
+            ctx.fillRect(0, 0, canvas.width, 140);
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = themeObj.border;
+            ctx.beginPath();
+            ctx.moveTo(0, 140);
+            ctx.lineTo(canvas.width, 140);
+            ctx.stroke();
+
+            // Badge / Número no topo
+            if (data.type === 'cover' || data.type === 'outro') {
+                drawEditorialCard(ctx, 80, 45, 420, 52, 12, data.accent, themeObj.border, themeObj.shadow, 4);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(data.badge, 290, 78);
+            } else {
+                drawEditorialCard(ctx, 80, 45, 110, 52, 12, data.accent, themeObj.border, themeObj.shadow, 4);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 24px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(data.num, 135, 79);
+
+                drawEditorialCard(ctx, 210, 45, 440, 52, 12, themeObj.cardBg, themeObj.border, themeObj.shadow, 4);
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(data.tag, 430, 78);
+            }
+
+            // Indicador de página no canto superior direito
+            ctx.fillStyle = themeObj.textMuted;
+            ctx.font = '700 16px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${currentIndex + 1} / ${slidesData.length} →`, canvas.width - 80, 78);
+
+            // Conteúdo de acordo com o tipo de slide
+            if (data.type === 'cover') {
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 62px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 250, canvas.width - 160, 72);
+
+                ctx.fillStyle = themeObj.textMuted;
+                ctx.font = '600 28px "Inter", sans-serif';
+                nextY = drawWrappedText(ctx, data.subtitle, 80, nextY + 20, canvas.width - 160, 40);
+
+                drawVisualIllustration(ctx, data.visualType, 80, 540, canvas.width - 160, 520, data.accent, themeObj);
+
+                // Call to swipe no rodapé da capa
+                drawEditorialCard(ctx, canvas.width - 370, 1125, 290, 62, 14, '#141518', themeObj.border, data.accent, 5);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '700 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('Arraste para o lado →', canvas.width - 225, 1162);
+
+            } else if (data.type === 'concept') {
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 54px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 235, canvas.width - 160, 64);
+
+                drawEditorialCard(ctx, 80, nextY + 15, canvas.width - 160, 310, 20, themeObj.cardBg, themeObj.border, themeObj.shadow, 7);
+
+                ctx.fillStyle = data.accent;
+                roundRect(ctx, 118, nextY + 50, 12, 240, 6);
+                ctx.fill();
+
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '600 25px "Inter", sans-serif';
+                let pY = drawWrappedText(ctx, data.p1, 155, nextY + 78, canvas.width - 260, 36);
+
+                ctx.fillStyle = themeObj.textMuted;
+                ctx.font = '500 24px "Inter", sans-serif';
+                drawWrappedText(ctx, data.p2, 155, pY + 18, canvas.width - 260, 35);
+
+                if (data.cmd) {
+                    ctx.fillStyle = '#141518';
+                    roundRect(ctx, 155, nextY + 252, canvas.width - 275, 44, 10);
+                    ctx.fill();
+                    ctx.fillStyle = '#38BDF8';
+                    ctx.font = '700 17px "JetBrains Mono", monospace';
+                    ctx.fillText(data.cmd, 175, nextY + 280);
+                }
+
+                drawVisualIllustration(ctx, data.visualType, 80, nextY + 365, canvas.width - 160, 440, data.accent, themeObj);
+
+            } else if (data.type === 'comparison') {
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 54px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 235, canvas.width - 160, 64);
+
+                const cardW = (canvas.width - 190) / 2;
+                const cardH = 270;
+
+                // Card Git
+                drawEditorialCard(ctx, 80, nextY + 20, cardW, cardH, 18, themeObj.cardBg, themeObj.border, '#F05032', 6);
+                ctx.fillStyle = '#F05032';
+                ctx.font = '800 28px "Space Grotesk", sans-serif';
+                ctx.fillText(`• ${data.item1Title}`, 115, nextY + 80);
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '600 24px "Inter", sans-serif';
+                drawWrappedText(ctx, data.item1Desc, 115, nextY + 130, cardW - 70, 34);
+
+                // Card GitHub
+                drawEditorialCard(ctx, 110 + cardW, nextY + 20, cardW, cardH, 18, themeObj.cardBg, themeObj.border, '#6E40C9', 6);
+                ctx.fillStyle = '#6E40C9';
+                ctx.font = '800 28px "Space Grotesk", sans-serif';
+                ctx.fillText(`• ${data.item2Title}`, 145 + cardW, nextY + 80);
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '600 24px "Inter", sans-serif';
+                drawWrappedText(ctx, data.item2Desc, 145 + cardW, nextY + 130, cardW - 70, 34);
+
+                drawVisualIllustration(ctx, data.visualType, 80, nextY + 330, canvas.width - 160, 460, data.accent, themeObj);
+
+            } else if (data.type === 'outro') {
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 54px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 230, canvas.width - 160, 64);
+
+                ctx.fillStyle = themeObj.textMuted;
+                ctx.font = '600 26px "Inter", sans-serif';
+                nextY = drawWrappedText(ctx, data.subtitle, 80, nextY + 18, canvas.width - 160, 38);
+
+                drawVisualIllustration(ctx, data.visualType, 80, nextY + 35, canvas.width - 160, 410, data.accent, themeObj);
+
+                drawEditorialCard(ctx, 80, nextY + 480, canvas.width - 160, 115, 18, data.accent, themeObj.border, themeObj.shadow, 7);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 24px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(data.ctaQuestion, canvas.width / 2, nextY + 548);
+
+                ctx.fillStyle = themeObj.textMuted;
+                ctx.font = '700 17px "JetBrains Mono", monospace';
+                ctx.fillText(data.footerNote, canvas.width / 2, nextY + 650);
+            }
+
+            // Rodapé com @ do perfil
+            ctx.fillStyle = themeObj.textMuted;
+            ctx.font = '700 18px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(userHandle, canvas.width / 2, canvas.height - 40);
+        }
+
+        function updateUI() {
+            const data = slidesData[currentIndex];
+            document.getElementById('btnSlideNum').textContent = currentIndex + 1;
+            document.getElementById('inspectorTag').textContent = `SLIDE ${formatSlideNum(currentIndex + 1)} / ${formatSlideNum(slidesData.length)}`;
+            document.getElementById('inspectorType').textContent = data.type.toUpperCase();
+            document.getElementById('inspectorTitle').textContent = data.title;
+
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === slidesData.length - 1;
+
+            const fieldsContainer = document.getElementById('editorFields');
+            fieldsContainer.innerHTML = '';
+
+            const createInput = (label, key, val) => `
+                <div>
+                    <label class="text-[11px] font-mono text-zinc-400 block mb-1">${label}</label>
+                    <input type="text" value="${val.replace(/"/g, '&quot;')}" oninput="updateSlideField('${key}', this.value)"
+                        class="w-full bg-black/40 border border-white/10 rounded px-2.5 py-1.5 text-white text-xs font-medium focus:outline-none focus:border-orange-500">
+                </div>
+            `;
+
+            if (data.type === 'cover' || data.type === 'outro') {
+                fieldsContainer.innerHTML += createInput('Título Principal', 'title', data.title);
+                fieldsContainer.innerHTML += createInput('Subtítulo / Pergunta', 'subtitle', data.subtitle);
+                if (data.ctaQuestion) {
+                    fieldsContainer.innerHTML += createInput('Chamada (CTA)', 'ctaQuestion', data.ctaQuestion);
+                }
+            } else if (data.type === 'concept') {
+                fieldsContainer.innerHTML += createInput('Título do Slide', 'title', data.title);
+                fieldsContainer.innerHTML += createInput('Parágrafo 1', 'p1', data.p1);
+                fieldsContainer.innerHTML += createInput('Parágrafo 2', 'p2', data.p2);
+            } else if (data.type === 'comparison') {
+                fieldsContainer.innerHTML += createInput('Título do Slide', 'title', data.title);
+                fieldsContainer.innerHTML += createInput('Definição Git', 'item1Desc', data.item1Desc);
+                fieldsContainer.innerHTML += createInput('Definição GitHub', 'item2Desc', data.item2Desc);
+            }
+
+            renderThumbnails();
+            renderCanvas();
+        }
+
+        function updateSlideField(key, val) {
+            slidesData[currentIndex][key] = val;
+            renderCanvas();
+        }
+
+        function renderThumbnails() {
+            const thumbContainer = document.getElementById('slideThumbnails');
+            thumbContainer.innerHTML = '';
+            slidesData.forEach((s, i) => {
+                const btn = document.createElement('button');
+                btn.className = `px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border ${
+                    i === currentIndex 
+                        ? 'bg-orange-500 text-black border-orange-500 shadow-md' 
+                        : 'bg-[#161822] text-zinc-400 border-white/10 hover:text-white hover:bg-zinc-800'
+                }`;
+                btn.textContent = formatSlideNum(i + 1);
+                btn.onclick = () => {
+                    currentIndex = i;
+                    updateUI();
+                };
+                thumbContainer.appendChild(btn);
+            });
+        }
+
+        function nextSlide() {
+            if (currentIndex < slidesData.length - 1) {
+                currentIndex++;
+                updateUI();
+            }
+        }
+
+        function prevSlide() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateUI();
+            }
+        }
+
+        function setTheme(themeName) {
+            currentTheme = themeName;
+            document.getElementById('btn-theme-light').className = themeName === 'editorial-light' 
+                ? 'px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold' 
+                : 'px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white';
+            
+            document.getElementById('btn-theme-dark').className = themeName === 'neo-dark' 
+                ? 'px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold' 
+                : 'px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white';
+            
+            renderCanvas();
+        }
+
+        function downloadCurrentSlide() {
+            const link = document.createElement('a');
+            link.download = `git_vs_github_slide_${formatSlideNum(currentIndex + 1)}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        async function downloadAllSlides() {
+            const originalIndex = currentIndex;
+            const btn = document.getElementById('btnDownloadAll');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<span>Baixando 7 PNGs...</span>`;
+            btn.disabled = true;
+
+            for (let i = 0; i < slidesData.length; i++) {
+                currentIndex = i;
+                updateUI();
+                await new Promise(resolve => setTimeout(resolve, 160));
+                
+                const link = document.createElement('a');
+                link.download = `git_vs_github_slide_${formatSlideNum(i + 1)}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                await new Promise(resolve => setTimeout(resolve, 160));
+            }
+
+            currentIndex = originalIndex;
+            updateUI();
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        window.onload = function() {
+            updateUI();
+        };
+    </script>
+</body>
+</html>
