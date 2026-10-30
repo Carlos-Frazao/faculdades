@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estúdio de Carrossel — Níveis de IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090A0F;
+            color: #F4F1EA;
+        }
+        .canvas-shadow {
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #12131A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2A2D3D;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3E435B;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-cyan-500 selection:text-black">
+
+    <!-- Top Header / Controls -->
+    <header class="border-b border-white/10 bg-[#0D0E15]/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#06B6D4] text-black flex items-center justify-center font-bold font-mono text-lg shadow-inner border border-white/20">
+                    🧠
+                </div>
+                <div>
+                    <h1 class="font-bold text-base tracking-tight text-white flex items-center gap-2">
+                        Carrossel Studio <span class="text-xs font-mono uppercase px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/20">Níveis de IA</span>
+                    </h1>
+                    <p class="text-xs text-zinc-400">Resolução Oficial Instagram: <strong class="text-zinc-200">1080 × 1350 px (Proporção 4:5)</strong></p>
+                </div>
+            </div>
+
+            <!-- Customization & Export Actions -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center bg-[#161822] border border-white/10 rounded-lg px-3 py-1.5 text-sm">
+                    <span class="text-zinc-400 text-xs font-mono mr-2">Seu @:</span>
+                    <input id="handleInput" type="text" value="@seu.perfil.tech" 
+                        class="bg-transparent text-white font-mono text-xs focus:outline-none w-36"
+                        placeholder="@seu.perfil" oninput="renderCanvas()">
+                </div>
+
+                <div class="flex items-center bg-[#161822] border border-white/10 rounded-lg p-1 text-xs font-medium">
+                    <button onclick="setTheme('editorial-light')" id="btn-theme-light" class="px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold">
+                        Editorial (Claro)
+                    </button>
+                    <button onclick="setTheme('neo-dark')" id="btn-theme-dark" class="px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white">
+                        Dev Dark
+                    </button>
+                </div>
+
+                <button onclick="downloadCurrentSlide()" class="flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white border border-white/10 text-xs font-semibold px-3.5 py-2 rounded-lg transition-all active:scale-95">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    Baixar Slide <span id="btnSlideNum" class="font-mono">1</span>
+                </button>
+
+                <button onclick="downloadAllSlides()" id="btnDownloadAll" class="flex items-center gap-2 bg-[#06B6D4] hover:bg-cyan-400 text-black text-xs font-bold px-4 py-2 rounded-lg transition-all shadow-lg shadow-cyan-500/20 active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span>Baixar Todos (7 PNGs)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col lg:flex-row items-center justify-center gap-8 max-w-7xl w-full mx-auto px-4 py-6">
+        
+        <div class="flex items-center justify-center gap-4 w-full lg:w-auto">
+            <button onclick="prevSlide()" class="p-3 rounded-full bg-[#161822] hover:bg-zinc-800 border border-white/10 text-white transition disabled:opacity-30" id="prevBtn" title="Slide Anterior">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+
+            <div class="relative group">
+                <canvas id="carouselCanvas" width="1080" height="1350" 
+                    class="w-[330px] sm:w-[400px] md:w-[432px] aspect-[4/5] rounded-xl canvas-shadow transition-transform duration-200">
+                </canvas>
+                <div class="absolute top-3 right-3 bg-black/80 backdrop-blur-md text-[11px] font-mono text-cyan-300 px-2.5 py-1 rounded-md border border-cyan-400/20 pointer-events-none">
+                    1080 × 1350 px
+                </div>
+            </div>
+
+            <button onclick="nextSlide()" class="p-3 rounded-full bg-[#161822] hover:bg-zinc-800 border border-white/10 text-white transition disabled:opacity-30" id="nextBtn" title="Próximo Slide">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="w-full lg:w-80 bg-[#12141D] border border-white/10 rounded-xl p-5 flex flex-col gap-4 self-stretch justify-between">
+            <div>
+                <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                    <span class="text-xs font-mono uppercase tracking-wider text-cyan-400" id="inspectorTag">SLIDE 01 / 07</span>
+                    <span class="text-xs text-zinc-400 font-mono" id="inspectorType">Capa</span>
+                </div>
+
+                <h2 class="font-bold text-white text-base mb-1" id="inspectorTitle">Capa do Carrossel</h2>
+                <p class="text-xs text-zinc-400 leading-relaxed mb-4">
+                    Textos e estilos são editáveis ao vivo.
+                </p>
+
+                <div id="editorFields" class="space-y-3 text-xs">
+                    <!-- Gerado dinamicamente -->
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-white/10 flex flex-col gap-2">
+                <div class="text-[11px] text-zinc-400 flex items-center justify-between">
+                    <span>Navegue pelas setas <kbd class="px-1.5 py-0.5 bg-black/50 rounded border border-white/10 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 bg-black/50 rounded border border-white/10 font-mono">→</kbd></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Thumbnail Navigation Bar -->
+    <footer class="bg-[#0D0E15] border-t border-white/10 py-3 px-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-start md:justify-center gap-2.5 overflow-x-auto pb-1" id="slideThumbnails">
+            <!-- Gerado dinamicamente -->
+        </div>
+    </footer>
+
+    <script>
+        const slidesData = [
+            {
+                id: 1, type: 'cover', badge: 'TECNOLOGIA & FUTURO',
+                title: 'VOCÊ CONHECE OS 3 NÍVEIS DE INTELIGÊNCIA ARTIFICIAL?',
+                subtitle: 'IA fraca, IA forte e Super IA: entenda as diferenças e descubra até onde a inteligência artificial poderia chegar!',
+                accent: '#06B6D4', visualType: 'cover_ai_levels'
+            },
+            {
+                id: 2, type: 'level_slide', num: '01', tag: 'ANI (ARTIFICIAL NARROW INTELLIGENCE)',
+                title: 'IA Fraca — Inteligência Artificial Estreita',
+                oque: 'É uma inteligência artificial desenvolvida para executar tarefas específicas, sem possuir inteligência geral como a humana.',
+                p1: 'Ela pode ser extremamente eficiente em determinada atividade, mas não consegue compreender ou realizar qualquer outra tarefa fora do seu escopo.',
+                examples: 'Assistentes virtuais, Sistemas de recomendação, Reconhecimento facial, Ferramentas de tradução.',
+                curiosity: '💡 Curiosidade: praticamente todas as IAs que utilizamos atualmente (incluindo o ChatGPT) se encaixam nessa categoria.',
+                accent: '#3B82F6', visualType: 'level_ani'
+            },
+            {
+                id: 3, type: 'level_slide', num: '02', tag: 'AGI (ARTIFICIAL GENERAL INTELLIGENCE)',
+                title: 'IA Forte — Inteligência Artificial Geral',
+                oque: 'É um conceito de IA capaz de aprender, compreender e executar diferentes tipos de tarefas intelectuais de forma ampla, assim como um humano.',
+                p1: 'Diferentemente da IA fraca, ela não ficaria limitada a uma única função, possuindo flexibilidade cognitiva e raciocínio generalista.',
+                examples: 'Aprender diversos assuntos, adaptar conhecimentos a novas situações e resolver problemas variados.',
+                curiosity: '💡 Curiosidade: uma IA com capacidades gerais equivalentes às humanas ainda é um objetivo de pesquisa, não alcançado.',
+                accent: '#8B5CF6', visualType: 'level_agi'
+            },
+            {
+                id: 4, type: 'level_slide', num: '03', tag: 'ASI (ARTIFICIAL SUPER INTELLIGENCE)',
+                title: 'Super IA — Superinteligência Artificial',
+                oque: 'É uma hipótese de inteligência artificial que ultrapassaria a capacidade intelectual humana em praticamente todas as áreas.',
+                p1: 'Imagine uma IA capaz de superar em milhares de vezes os melhores especialistas em ciência, matemática, medicina e engenharia combinados.',
+                examples: 'Desenvolver soluções científicas avançadas, criar tecnologias inovadoras e resolver problemas complexos.',
+                curiosity: '💡 Curiosidade: a Super IA ainda é puramente hipotética. Não existe atualmente nenhuma IA comprovadamente nesse nível.',
+                accent: '#F59E0B', visualType: 'level_asi'
+            },
+            {
+                id: 5, type: 'scifi_conscious', num: '04', tag: 'HIPÓTESES E REFLEXÕES',
+                title: 'Mas e se a Super IA desenvolvesse consciência?',
+                subtitle: '🤯 AGORA A FICÇÃO CIENTÍFICA COMEÇA!',
+                p1: 'Imagine uma inteligência artificial tão avançada que, além de superar os humanos intelectualmente, também desenvolvesse consciência própria.',
+                q1: 'Será que ela teria vontades próprias?',
+                q2: 'Será que poderia tomar decisões independentes?',
+                q3: 'Será que enxergaria os humanos como uma ameaça?',
+                alert: 'Calma! Isso é uma hipótese especulativa. Não temos evidências de que as IAs atuais sejam conscientes.',
+                accent: '#10B981', visualType: 'scifi_conscious'
+            },
+            {
+                id: 6, type: 'scifi_domination', num: '05', tag: 'O MITO DO FIM DO MUNDO',
+                title: 'E se ela decidisse dominar o mundo? 😂',
+                subtitle: '🚨 ALERTA: A HUMANIDADE ESTÁ EM PERIGO!',
+                p1: 'Imagine a seguinte situação: Você acorda, pega o celular e recebe uma notificação sinistra...',
+                alert: 'KKKKKK! 🤖 Seria o início de um filme de ficção científica?',
+                p2: 'Na realidade, não existe evidência de que uma IA atual tenha consciência ou esteja planejando escravizar a humanidade. Mas os riscos de sistemas autônomos são alvos reais de estudos de segurança.',
+                accent: '#EF4444', visualType: 'scifi_domination'
+            },
+            {
+                id: 7, type: 'outro', badge: 'DEBATE SOBRE O FUTURO',
+                title: 'E VOCÊ, CONFIARIA EM UMA SUPER IA?',
+                subtitle: 'Agora que você conhece essas três categorias (ANI, AGI, ASI), queremos saber sua opinião:',
+                ctaQuestion: 'Você acredita que um dia a humanidade conseguirá desenvolver uma Super IA?',
+                footerNote: '📌 Salve este post e compartilhe com aquele amigo que adora ficção científica e tecnologia!',
+                accent: '#06B6D4', visualType: 'outro_ai_trust'
+            }
+        ];
+
+        let currentIndex = 0;
+        let currentTheme = 'editorial-light';
+        const canvas = document.getElementById('carouselCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const themes = {
+            'editorial-light': {
+                bg: '#F4F1EA', cardBg: '#FFFFFF', textMain: '#141518', textMuted: '#52525B',
+                border: '#141518', shadow: '#141518', illusBg: '#F8F6F0', gridDot: '#E4E0D5',
+                highlightBg: '#FEE2E2', highlightText: '#991B1B'
+            },
+            'neo-dark': {
+                bg: '#12141D', cardBg: '#1C1F2E', textMain: '#F8FAFC', textMuted: '#94A3B8',
+                border: '#2A2D3D', shadow: '#0B0D13', illusBg: '#161822', gridDot: '#252938',
+                highlightBg: '#450a0a', highlightText: '#FCA5A5'
+            }
+        };
+
+        const noiseCanvas = document.createElement('canvas');
+        noiseCanvas.width = 140; noiseCanvas.height = 140;
+        const nCtx = noiseCanvas.getContext('2d');
+        const imgData = nCtx.createImageData(140, 140);
+        for (let i = 0; i < imgData.data.length; i += 4) {
+            const val = Math.random() * 255;
+            imgData.data[i] = val; imgData.data[i + 1] = val; imgData.data[i + 2] = val; imgData.data[i + 3] = 6;
+        }
+        nCtx.putImageData(imgData, 0, 0);
+
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+        }
+
+        function drawEditorialCard(ctx, x, y, w, h, r, bgColor, borderColor = '#141518', shadowColor = '#141518', shadowOffset = 7) {
+            ctx.save();
+            if (shadowOffset > 0) {
+                ctx.fillStyle = shadowColor;
+                roundRect(ctx, x + shadowOffset, y + shadowOffset, w, h, r); ctx.fill();
+            }
+            ctx.fillStyle = bgColor;
+            roundRect(ctx, x, y, w, h, r); ctx.fill();
+            ctx.lineWidth = 3.5; ctx.strokeStyle = borderColor; ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+            if (!text) return y;
+            const words = text.split(' ');
+            let line = ''; let curY = y;
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                const metrics = ctx.measureText(testLine);
+                if (metrics.width > maxWidth && n > 0) {
+                    ctx.fillText(line.trim(), x, curY);
+                    line = words[n] + ' '; curY += lineHeight;
+                } else { line = testLine; }
+            }
+            ctx.fillText(line.trim(), x, curY);
+            return curY + lineHeight;
+        }
+
+        function formatSlideNum(n) { return n < 10 ? `0${n}` : `${n}`; }
+
+        function drawVisualIllustration(ctx, type, x, y, w, h, accent, themeObj) {
+            ctx.save();
+            drawEditorialCard(ctx, x, y, w, h, 22, themeObj.illusBg, themeObj.border, themeObj.shadow, 8);
+            roundRect(ctx, x, y, w, h, 22); ctx.clip();
+
+            // Background Grid Dots
+            ctx.fillStyle = themeObj.gridDot;
+            for (let gx = x + 24; gx < x + w; gx += 28) {
+                for (let gy = y + 24; gy < y + h; gy += 28) {
+                    ctx.beginPath(); ctx.arc(gx, gy, 1.8, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+
+            const cx = x + w / 2;
+            const cy = y + h / 2;
+
+            if (type === 'cover_ai_levels') {
+                const levels = [
+                    { t: 'IA Fraca', sub: 'Foco Estreito', c: '#DBEAFE', b: '#3B82F6', i: '⚙️' },
+                    { t: 'IA Forte', sub: 'Nível Humano', c: '#F3E8FF', b: '#8B5CF6', i: '🧠' },
+                    { t: 'Super IA', sub: 'Nível Deus?', c: '#FEF3C7', b: '#F59E0B', i: '✨' }
+                ];
+                
+                levels.forEach((lv, i) => {
+                    const cyLevel = cy + 100 - i * 110;
+                    const wLevel = 300 + i * 100;
+                    drawEditorialCard(ctx, cx - wLevel/2, cyLevel, wLevel, 85, 14, themeObj.cardBg, themeObj.border, themeObj.shadow, 5);
+                    ctx.fillStyle = lv.c; roundRect(ctx, cx - wLevel/2 + 15, cyLevel + 12, 60, 60, 10); ctx.fill();
+                    ctx.font = '35px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(lv.i, cx - wLevel/2 + 45, cyLevel + 53);
+                    
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = themeObj.textMain; ctx.font = '800 24px "Space Grotesk"';
+                    ctx.fillText(lv.t, cx - wLevel/2 + 90, cyLevel + 40);
+                    ctx.fillStyle = lv.b; ctx.font = '700 16px "JetBrains Mono"';
+                    ctx.fillText(lv.sub, cx - wLevel/2 + 90, cyLevel + 65);
+                });
+            } 
+            else if (type === 'level_ani') {
+                ctx.strokeStyle = themeObj.border; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(cx, cy - 40); ctx.lineTo(cx - 150, cy + 40); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx, cy - 40); ctx.lineTo(cx, cy + 40); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx, cy - 40); ctx.lineTo(cx + 150, cy + 40); ctx.stroke();
+
+                drawEditorialCard(ctx, cx - 60, cy - 130, 120, 120, 20, '#DBEAFE', themeObj.border, themeObj.shadow, 6);
+                ctx.font = '60px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⚙️', cx, cy - 50);
+
+                const tools = [
+                    { icon: '📸', t: 'Visão' }, { icon: '💬', t: 'Texto' }, { icon: '🗺️', t: 'Rotas' }
+                ];
+                tools.forEach((t, i) => {
+                    const tx = cx - 195 + i * 150;
+                    drawEditorialCard(ctx, tx, cy + 40, 90, 90, 14, themeObj.cardBg, themeObj.border, themeObj.shadow, 4);
+                    ctx.font = '35px sans-serif'; ctx.fillText(t.icon, tx + 45, cy + 85);
+                    ctx.fillStyle = themeObj.textMain; ctx.font = '600 14px "JetBrains Mono"'; ctx.fillText(t.t, tx + 45, cy + 115);
+                });
+            }
+            else if (type === 'level_agi') {
+                // Balança humana = máquina
+                ctx.strokeStyle = themeObj.border; ctx.lineWidth = 6;
+                ctx.beginPath(); ctx.moveTo(cx - 120, cy - 20); ctx.lineTo(cx + 120, cy - 20); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx, cy - 20); ctx.lineTo(cx, cy + 100); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx - 50, cy + 100); ctx.lineTo(cx + 50, cy + 100); ctx.stroke();
+
+                drawEditorialCard(ctx, cx - 180, cy - 90, 120, 120, 60, '#F3E8FF', themeObj.border, themeObj.shadow, 5);
+                ctx.font = '60px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🧠', cx - 120, cy - 10);
+                
+                drawEditorialCard(ctx, cx + 60, cy - 90, 120, 120, 60, '#FEF3C7', themeObj.border, themeObj.shadow, 5);
+                ctx.font = '60px sans-serif'; ctx.fillText('🧑', cx + 120, cy - 10);
+
+                ctx.fillStyle = '#8B5CF6'; ctx.font = '800 36px "Space Grotesk"';
+                ctx.fillText('Equivalência', cx, cy - 140);
+            }
+            else if (type === 'level_asi') {
+                drawEditorialCard(ctx, cx - 120, cy - 120, 240, 240, 120, '#FEF3C7', themeObj.border, '#F59E0B', 10);
+                ctx.font = '100px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✨', cx, cy + 30);
+                
+                // Humano pequeno
+                ctx.font = '30px sans-serif'; ctx.fillText('🧑', cx, cy + 110);
+                ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 4; ctx.setLineDash([8,8]);
+                ctx.beginPath(); ctx.moveTo(cx, cy + 60); ctx.lineTo(cx, cy + 80); ctx.stroke(); ctx.setLineDash([]);
+            }
+            else if (type === 'scifi_conscious') {
+                drawEditorialCard(ctx, cx - 150, cy - 80, 300, 160, 20, '#D1FAE5', themeObj.border, themeObj.shadow, 8);
+                ctx.fillStyle = '#065F46'; ctx.font = '800 24px "JetBrains Mono"'; ctx.textAlign = 'center';
+                ctx.fillText('sentimentos = ?', cx, cy - 20);
+                ctx.fillText('vontades = ?', cx, cy + 20);
+                ctx.fillText('consciencia = ?', cx, cy + 60);
+
+                ctx.font = '60px sans-serif';
+                ctx.fillText('🤔', cx - 150, cy - 60);
+                ctx.fillText('❤️', cx + 150, cy + 40);
+            }
+            else if (type === 'scifi_domination') {
+                drawEditorialCard(ctx, cx - 160, cy - 150, 320, 300, 24, themeObj.cardBg, themeObj.border, themeObj.shadow, 8);
+                // Phone notch
+                ctx.fillStyle = themeObj.border; roundRect(ctx, cx - 50, cy - 150, 100, 25, 12); ctx.fill();
+                
+                // Notification
+                drawEditorialCard(ctx, cx - 140, cy - 90, 280, 140, 16, '#FEE2E2', themeObj.border, '#EF4444', 4);
+                ctx.fillStyle = '#991B1B'; ctx.font = '800 16px "JetBrains Mono"'; ctx.textAlign = 'left';
+                ctx.fillText('SISTEMA SUPER IA', cx - 120, cy - 55);
+                ctx.fillStyle = '#141518'; ctx.font = '600 15px "Inter"';
+                drawWrappedText(ctx, '"Olá, humano. A partir de hoje, assumirei o controle de todos os sistemas."', cx - 120, cy - 25, 240, 22);
+            }
+            else if (type === 'outro_ai_trust') {
+                ctx.font = '80px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🤖', cx - 80, cy - 20);
+                ctx.fillText('🤝', cx, cy - 20);
+                ctx.fillText('🧑', cx + 80, cy - 20);
+                
+                drawEditorialCard(ctx, cx - 250, cy + 80, 500, 70, 16, '#CFFAFE', themeObj.border, '#06B6D4', 5);
+                ctx.fillStyle = '#0891B2'; ctx.font = '800 24px "Space Grotesk"';
+                ctx.fillText('O futuro está em nossas mãos! 🌍', cx, cy + 125);
+            }
+
+            ctx.restore();
+        }
+
+        function renderCanvas() {
+            const data = slidesData[currentIndex];
+            const themeObj = themes[currentTheme];
+            const userHandle = document.getElementById('handleInput').value || '@seu.perfil.tech';
+
+            ctx.fillStyle = themeObj.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = ctx.createPattern(noiseCanvas, 'repeat'); ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = themeObj.cardBg; ctx.fillRect(0, 0, canvas.width, 140);
+            ctx.lineWidth = 4; ctx.strokeStyle = themeObj.border;
+            ctx.beginPath(); ctx.moveTo(0, 140); ctx.lineTo(canvas.width, 140); ctx.stroke();
+
+            if (data.type === 'cover' || data.type === 'outro') {
+                drawEditorialCard(ctx, 80, 48, 420, 50, 12, data.accent, themeObj.border, themeObj.shadow, 4);
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center'; ctx.fillText(data.badge, 290, 80);
+            } else {
+                drawEditorialCard(ctx, 80, 48, 110, 50, 12, data.accent, themeObj.border, themeObj.shadow, 4);
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 24px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center'; ctx.fillText(data.num, 135, 82);
+
+                drawEditorialCard(ctx, 210, 48, 500, 50, 12, themeObj.cardBg, themeObj.border, themeObj.shadow, 4);
+                ctx.fillStyle = themeObj.textMain; ctx.font = '800 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center'; ctx.fillText(data.tag, 460, 81);
+            }
+
+            ctx.fillStyle = themeObj.textMuted; ctx.font = '700 16px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right'; ctx.fillText(`${currentIndex + 1} / 7 →`, canvas.width - 80, 80);
+
+            if (data.type === 'cover') {
+                ctx.fillStyle = themeObj.textMain; ctx.font = '800 52px "Space Grotesk", sans-serif'; ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 240, canvas.width - 160, 60);
+                ctx.fillStyle = themeObj.textMuted; ctx.font = '600 28px "Inter", sans-serif';
+                drawWrappedText(ctx, data.subtitle, 80, nextY + 20, canvas.width - 160, 40);
+
+                drawVisualIllustration(ctx, data.visualType, 80, 580, canvas.width - 160, 550, data.accent, themeObj);
+
+            } else if (data.type === 'level_slide') {
+                ctx.fillStyle = themeObj.textMain; ctx.font = '800 48px "Space Grotesk", sans-serif'; ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 220, canvas.width - 160, 56);
+
+                const cW = canvas.width - 160;
+                
+                // O que é
+                drawEditorialCard(ctx, 80, nextY + 10, cW, 160, 16, themeObj.cardBg, themeObj.border, themeObj.shadow, 6);
+                ctx.fillStyle = data.accent; roundRect(ctx, 110, nextY + 40, 8, 100, 4); ctx.fill();
+                ctx.fillStyle = data.accent; ctx.font = '800 18px "JetBrains Mono"'; ctx.fillText('O QUE É?', 135, nextY + 55);
+                ctx.fillStyle = themeObj.textMain; ctx.font = '600 21px "Inter"'; drawWrappedText(ctx, data.oque, 135, nextY + 85, cW - 80, 30);
+
+                ctx.fillStyle = themeObj.textMuted; ctx.font = '500 21px "Inter"';
+                let py = drawWrappedText(ctx, data.p1, 80, nextY + 205, cW, 32);
+
+                drawEditorialCard(ctx, 80, py + 15, cW, 100, 14, '#F8FAFC', themeObj.border, themeObj.shadow, 4);
+                ctx.fillStyle = '#475569'; ctx.font = '800 16px "JetBrains Mono"'; ctx.fillText('O QUE PODE FAZER / EXEMPLOS:', 100, py + 45);
+                ctx.fillStyle = themeObj.textMain; ctx.font = '600 18px "Inter"'; drawWrappedText(ctx, data.examples, 100, py + 75, cW - 40, 26);
+
+                drawEditorialCard(ctx, 80, py + 135, cW, 80, 12, '#FEF3C7', themeObj.border, themeObj.shadow, 3);
+                ctx.fillStyle = '#B45309'; ctx.font = '700 17px "JetBrains Mono"'; drawWrappedText(ctx, data.curiosity, 100, py + 170, cW - 40, 26);
+
+                drawVisualIllustration(ctx, data.visualType, 80, py + 235, canvas.width - 160, 280, data.accent, themeObj);
+
+            } else if (data.type === 'scifi_conscious' || data.type === 'scifi_domination') {
+                ctx.fillStyle = themeObj.textMuted; ctx.font = '800 22px "JetBrains Mono", sans-serif'; ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.subtitle, 80, 230, canvas.width - 160, 30);
+                
+                ctx.fillStyle = themeObj.textMain; ctx.font = '800 52px "Space Grotesk", sans-serif';
+                nextY = drawWrappedText(ctx, data.title, 80, nextY + 15, canvas.width - 160, 60);
+
+                ctx.fillStyle = themeObj.textMuted; ctx.font = '600 26px "Inter", sans-serif';
+                nextY = drawWrappedText(ctx, data.p1, 80, nextY + 20, canvas.width - 160, 36);
+
+                if (data.type === 'scifi_conscious') {
+                    drawEditorialCard(ctx, 80, nextY + 20, canvas.width - 160, 180, 16, themeObj.cardBg, themeObj.border, themeObj.shadow, 6);
+                    ctx.fillStyle = data.accent; ctx.font = '800 22px "JetBrains Mono"';
+                    ctx.fillText(`? ${data.q1}`, 110, nextY + 70);
+                    ctx.fillText(`? ${data.q2}`, 110, nextY + 120);
+                    ctx.fillText(`? ${data.q3}`, 110, nextY + 170);
+                    nextY += 220;
+                }
+
+                drawVisualIllustration(ctx, data.visualType, 80, nextY + 20, canvas.width - 160, 380, data.accent, themeObj);
+
+                const alertBoxH = data.p2 ? 170 : 100;
+                drawEditorialCard(ctx, 80, 1080, canvas.width - 160, alertBoxH, 16, themeObj.highlightBg, themeObj.border, data.accent, 6);
+                ctx.fillStyle = themeObj.highlightText; ctx.font = '700 20px "Inter"';
+                drawWrappedText(ctx, data.alert, 110, 1120, canvas.width - 220, 30);
+                if(data.p2) {
+                    ctx.fillStyle = themeObj.textMuted; ctx.font = '500 18px "Inter"';
+                    drawWrappedText(ctx, data.p2, 110, 1155, canvas.width - 220, 26);
+                }
+            } else if (data.type === 'outro') {
+                ctx.fillStyle = themeObj.textMain; ctx.font = '800 54px "Space Grotesk", sans-serif'; ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 230, canvas.width - 160, 64);
+                ctx.fillStyle = themeObj.textMuted; ctx.font = '600 28px "Inter", sans-serif';
+                nextY = drawWrappedText(ctx, data.subtitle, 80, nextY + 20, canvas.width - 160, 42);
+
+                drawVisualIllustration(ctx, data.visualType, 80, nextY + 30, canvas.width - 160, 450, data.accent, themeObj);
+
+                drawEditorialCard(ctx, 80, nextY + 530, canvas.width - 160, 115, 18, data.accent, themeObj.border, themeObj.shadow, 7);
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 22px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(data.ctaQuestion, canvas.width / 2, nextY + 598);
+
+                ctx.fillStyle = themeObj.textMuted; ctx.font = '700 17px "JetBrains Mono", monospace';
+                ctx.fillText(data.footerNote, canvas.width / 2, nextY + 700);
+            }
+
+            ctx.fillStyle = themeObj.textMuted; ctx.font = '700 16px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.fillText(userHandle, canvas.width / 2, canvas.height - 35);
+        }
+
+        function updateUI() {
+            const data = slidesData[currentIndex];
+            document.getElementById('btnSlideNum').textContent = currentIndex + 1;
+            document.getElementById('inspectorTag').textContent = `SLIDE ${formatSlideNum(currentIndex + 1)} / 7`;
+            document.getElementById('inspectorType').textContent = data.type.toUpperCase();
+            document.getElementById('inspectorTitle').textContent = data.title;
+
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === slidesData.length - 1;
+
+            const fieldsContainer = document.getElementById('editorFields');
+            fieldsContainer.innerHTML = '';
+
+            const createInput = (label, key, val) => `
+                <div>
+                    <label class="text-[11px] font-mono text-zinc-400 block mb-1">${label}</label>
+                    <input type="text" value="${val}" oninput="updateSlideField('${key}', this.value)"
+                        class="w-full bg-black/40 border border-white/10 rounded px-2.5 py-1.5 text-white text-xs font-medium focus:outline-none focus:border-cyan-500">
+                </div>
+            `;
+
+            if (data.type === 'cover' || data.type === 'outro') {
+                fieldsContainer.innerHTML += createInput('Título', 'title', data.title);
+                fieldsContainer.innerHTML += createInput('Subtítulo', 'subtitle', data.subtitle);
+                if(data.ctaQuestion) fieldsContainer.innerHTML += createInput('CTA', 'ctaQuestion', data.ctaQuestion);
+            } else if (data.type === 'level_slide') {
+                fieldsContainer.innerHTML += createInput('Título', 'title', data.title);
+                fieldsContainer.innerHTML += createInput('O que é', 'oque', data.oque);
+                fieldsContainer.innerHTML += createInput('Detalhe', 'p1', data.p1);
+                fieldsContainer.innerHTML += createInput('Exemplos', 'examples', data.examples);
+                fieldsContainer.innerHTML += createInput('Curiosidade', 'curiosity', data.curiosity);
+            } else if (data.type === 'scifi_conscious' || data.type === 'scifi_domination') {
+                fieldsContainer.innerHTML += createInput('Título', 'title', data.title);
+                fieldsContainer.innerHTML += createInput('Alerta', 'alert', data.alert);
+                fieldsContainer.innerHTML += createInput('Contexto', 'p1', data.p1);
+            }
+
+            renderThumbnails();
+            renderCanvas();
+        }
+
+        function updateSlideField(key, val) {
+            slidesData[currentIndex][key] = val;
+            renderCanvas();
+        }
+
+        function renderThumbnails() {
+            const thumbContainer = document.getElementById('slideThumbnails');
+            thumbContainer.innerHTML = '';
+            slidesData.forEach((s, i) => {
+                const btn = document.createElement('button');
+                btn.className = `px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border ${
+                    i === currentIndex ? 'bg-cyan-500 text-black border-cyan-500 shadow-md' : 'bg-[#161822] text-zinc-400 border-white/10 hover:text-white hover:bg-zinc-800'
+                }`;
+                btn.textContent = formatSlideNum(i + 1);
+                btn.onclick = () => { currentIndex = i; updateUI(); };
+                thumbContainer.appendChild(btn);
+            });
+        }
+
+        function nextSlide() { if (currentIndex < slidesData.length - 1) { currentIndex++; updateUI(); } }
+        function prevSlide() { if (currentIndex > 0) { currentIndex--; updateUI(); } }
+
+        function setTheme(themeName) {
+            currentTheme = themeName;
+            document.getElementById('btn-theme-light').className = themeName === 'editorial-light' 
+                ? 'px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold' : 'px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white';
+            document.getElementById('btn-theme-dark').className = themeName === 'neo-dark' 
+                ? 'px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold' : 'px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white';
+            renderCanvas();
+        }
+
+        function downloadCurrentSlide() {
+            const link = document.createElement('a');
+            link.download = `niveis_ia_slide_${formatSlideNum(currentIndex + 1)}.png`;
+            link.href = canvas.toDataURL('image/png'); link.click();
+        }
+
+        async function downloadAllSlides() {
+            const originalIndex = currentIndex;
+            const btn = document.getElementById('btnDownloadAll');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<span>Baixando 7 PNGs...</span>`; btn.disabled = true;
+
+            for (let i = 0; i < slidesData.length; i++) {
+                currentIndex = i; updateUI(); await new Promise(resolve => setTimeout(resolve, 150));
+                const link = document.createElement('a');
+                link.download = `niveis_ia_slide_${formatSlideNum(i + 1)}.png`;
+                link.href = canvas.toDataURL('image/png'); link.click();
+                await new Promise(resolve => setTimeout(resolve, 150));
+            }
+            currentIndex = originalIndex; updateUI();
+            btn.innerHTML = originalText; btn.disabled = false;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        window.onload = function() { updateUI(); };
+    </script>
+</body>
+</html>
