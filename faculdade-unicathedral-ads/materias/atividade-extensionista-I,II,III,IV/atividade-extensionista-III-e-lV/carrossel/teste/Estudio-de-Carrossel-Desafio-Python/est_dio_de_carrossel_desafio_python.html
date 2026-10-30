@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estúdio de Carrossel — Desafio de Programação Python</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090A0F;
+            color: #F4F1EA;
+        }
+        .canvas-shadow {
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #12131A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2A2D3D;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3E435B;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-yellow-400 selection:text-black">
+
+    <!-- Top Header / Controls -->
+    <header class="border-b border-white/10 bg-[#0D0E15]/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#FFD43B] text-black flex items-center justify-center font-bold font-mono text-lg shadow-inner border border-white/20">
+                    🐍
+                </div>
+                <div>
+                    <h1 class="font-bold text-base tracking-tight text-white flex items-center gap-2">
+                        Carrossel Studio <span class="text-xs font-mono uppercase px-2 py-0.5 rounded bg-yellow-400/15 text-yellow-300 border border-yellow-400/20">Desafio Python</span>
+                    </h1>
+                    <p class="text-xs text-zinc-400">Resolução Oficial Instagram Feed/Carrossel: <strong class="text-zinc-200">1080 × 1350 px (Proporção 4:5)</strong></p>
+                </div>
+            </div>
+
+            <!-- Customization & Export Actions -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center bg-[#161822] border border-white/10 rounded-lg px-3 py-1.5 text-sm">
+                    <span class="text-zinc-400 text-xs font-mono mr-2">Seu @:</span>
+                    <input id="handleInput" type="text" value="@seu.perfil.tech" 
+                        class="bg-transparent text-white font-mono text-xs focus:outline-none w-36"
+                        placeholder="@seu.perfil" oninput="renderCanvas()">
+                </div>
+
+                <div class="flex items-center bg-[#161822] border border-white/10 rounded-lg p-1 text-xs font-medium">
+                    <button onclick="setTheme('editorial-light')" id="btn-theme-light" class="px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold">
+                        Editorial (Claro)
+                    </button>
+                    <button onclick="setTheme('neo-dark')" id="btn-theme-dark" class="px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white">
+                        Dev Dark
+                    </button>
+                </div>
+
+                <button onclick="downloadCurrentSlide()" class="flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white border border-white/10 text-xs font-semibold px-3.5 py-2 rounded-lg transition-all active:scale-95">
+                    <svg class="w-4 h-4 text-yellow-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    Baixar Slide <span id="btnSlideNum" class="font-mono">1</span>
+                </button>
+
+                <button onclick="downloadAllSlides()" id="btnDownloadAll" class="flex items-center gap-2 bg-[#FFD43B] hover:bg-yellow-300 text-black text-xs font-bold px-4 py-2 rounded-lg transition-all shadow-lg shadow-yellow-500/10 active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span>Baixar Todos (7 PNGs)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col lg:flex-row items-center justify-center gap-8 max-w-7xl w-full mx-auto px-4 py-6">
+        
+        <div class="flex items-center justify-center gap-4 w-full lg:w-auto">
+            <button onclick="prevSlide()" class="p-3 rounded-full bg-[#161822] hover:bg-zinc-800 border border-white/10 text-white transition disabled:opacity-30" id="prevBtn" title="Slide Anterior">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+
+            <div class="relative group">
+                <canvas id="carouselCanvas" width="1080" height="1350" 
+                    class="w-[330px] sm:w-[400px] md:w-[432px] aspect-[4/5] rounded-xl canvas-shadow transition-transform duration-200">
+                </canvas>
+                <div class="absolute top-3 right-3 bg-black/80 backdrop-blur-md text-[11px] font-mono text-yellow-300 px-2.5 py-1 rounded-md border border-yellow-400/20 pointer-events-none">
+                    IG 4:5 • 1080 × 1350 px
+                </div>
+            </div>
+
+            <button onclick="nextSlide()" class="p-3 rounded-full bg-[#161822] hover:bg-zinc-800 border border-white/10 text-white transition disabled:opacity-30" id="nextBtn" title="Próximo Slide">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Inspector & Live Text Editor -->
+        <div class="w-full lg:w-80 bg-[#12141D] border border-white/10 rounded-xl p-5 flex flex-col gap-4 self-stretch justify-between">
+            <div>
+                <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                    <span class="text-xs font-mono uppercase tracking-wider text-yellow-400" id="inspectorTag">SLIDE 01 / 07</span>
+                    <span class="text-xs text-zinc-400 font-mono" id="inspectorType">Capa</span>
+                </div>
+
+                <h2 class="font-bold text-white text-base mb-1" id="inspectorTitle">Capa do Desafio</h2>
+                <p class="text-xs text-zinc-400 leading-relaxed mb-4">
+                    Edite qualquer texto abaixo em tempo real. As imagens são exportadas em PNG de alta definição prontas para o Instagram.
+                </p>
+
+                <div id="editorFields" class="space-y-3 text-xs">
+                    <!-- Campos gerados dinamicamente -->
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-white/10 flex flex-col gap-2">
+                <div class="text-[11px] text-zinc-400 flex items-center justify-between">
+                    <span>Use as setas do teclado <kbd class="px-1.5 py-0.5 bg-black/50 rounded border border-white/10 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 bg-black/50 rounded border border-white/10 font-mono">→</kbd></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Thumbnail Navigation Bar -->
+    <footer class="bg-[#0D0E15] border-t border-white/10 py-3 px-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-start md:justify-center gap-2.5 overflow-x-auto pb-1" id="slideThumbnails">
+            <!-- Gerado dinamicamente -->
+        </div>
+    </footer>
+
+    <script>
+        const slidesData = [
+            {
+                id: 1,
+                type: 'cover',
+                badge: 'QUIZ & LÓGICA • PYTHON 🐍',
+                title: '🧠 DESAFIO DE PROGRAMAÇÃO!',
+                subtitle: 'Você consegue descobrir o que acontece quando executamos esse código em Python?',
+                cta: 'Arraste para o lado e teste seus conhecimentos! 👉',
+                accent: '#306998'
+            },
+            {
+                id: 2,
+                type: 'code_slide',
+                num: '01',
+                tag: 'ANALISE O TRECHO ABAIXO',
+                title: 'O código',
+                subtitle: 'Observe o código abaixo:',
+                line1: 'nome = "Maria"',
+                line2: 'idade = 20',
+                line3: 'print("Olá, " + nome)',
+                line4: 'print("Você tem " + idade + " anos")',
+                accent: '#306998'
+            },
+            {
+                id: 3,
+                type: 'quiz_options',
+                num: '02',
+                tag: 'QUAL SERÁ A SAÍDA?',
+                title: 'Hora de responder!',
+                subtitle: 'O que acontece quando esse código é executado?',
+                optA: 'Imprime normalmente:',
+                optA_sub1: '- Olá, Maria',
+                optA_sub2: '- Você tem 20 anos',
+                optB: 'Apresenta um erro na segunda linha do print().',
+                optC: 'Imprime apenas a primeira mensagem e ignora a segunda.',
+                ctaComment: '💬 Comente sua resposta!',
+                accent: '#D97706'
+            },
+            {
+                id: 4,
+                type: 'answer_reveal',
+                num: '03',
+                tag: 'GABARITO DO DESAFIO',
+                title: 'Resposta correta!',
+                highlight: '🎯 Alternativa B!',
+                explanation: 'O código apresenta um erro na segunda linha do print().',
+                hook: 'Mas por quê?',
+                accent: '#059669'
+            },
+            {
+                id: 5,
+                type: 'error_explanation',
+                num: '04',
+                tag: 'TIPOS DE DADOS EM PYTHON',
+                title: 'Entenda o erro!',
+                intro: 'O problema está nesta parte:',
+                codeSnippet: '"Você tem " + idade + " anos"',
+                p1: 'Em Python, o operador + pode concatenar textos (strings), mas não permite juntar diretamente um texto com um número inteiro (int).',
+                p2: 'Como a variável idade armazena o número 20, o Python gera um TypeError.',
+                accent: '#DC2626'
+            },
+            {
+                id: 6,
+                type: 'how_to_fix',
+                num: '05',
+                tag: 'BOAS PRÁTICAS & SOLUÇÃO',
+                title: 'Como corrigir?',
+                subtitle: 'Existem algumas maneiras de resolver esse problema.',
+                opt1Title: 'Opção 1 — Converter o número para texto:',
+                opt1Code: 'print("Você tem " + str(idade) + " anos")',
+                opt2Title: 'Opção 2 — Utilizar uma f-string:',
+                opt2Code: 'print(f"Você tem {idade} anos")',
+                accent: '#2563EB'
+            },
+            {
+                id: 7,
+                type: 'outro',
+                badge: 'FIM DO DESAFIO • PYTHON',
+                title: '🚀 E aí, você acertou o desafio?',
+                subtitle: 'A programação também é feita de erros, testes e aprendizado!',
+                ctaBox: '📌 Salve este post para estudar depois e marque aquele amigo que precisa testar seus conhecimentos em Python.',
+                accent: '#306998'
+            }
+        ];
+
+        let currentIndex = 0;
+        let currentTheme = 'editorial-light';
+        const canvas = document.getElementById('carouselCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const themes = {
+            'editorial-light': {
+                bg: '#F4F1EA',
+                cardBg: '#FFFFFF',
+                textMain: '#141518',
+                textMuted: '#52525B',
+                border: '#141518',
+                shadow: '#141518',
+                illusBg: '#F8F6F0',
+                gridDot: '#DFDBD0'
+            },
+            'neo-dark': {
+                bg: '#10121A',
+                cardBg: '#191C28',
+                textMain: '#F8FAFC',
+                textMuted: '#94A3B8',
+                border: '#2E3348',
+                shadow: '#07080C',
+                illusBg: '#141722',
+                gridDot: '#23283B'
+            }
+        };
+
+        // Textura de ruído sutil para tirar aspecto chapado de IA
+        const noiseCanvas = document.createElement('canvas');
+        noiseCanvas.width = 140;
+        noiseCanvas.height = 140;
+        const nCtx = noiseCanvas.getContext('2d');
+        const imgData = nCtx.createImageData(140, 140);
+        for (let i = 0; i < imgData.data.length; i += 4) {
+            const val = Math.random() * 255;
+            imgData.data[i] = val;
+            imgData.data[i + 1] = val;
+            imgData.data[i + 2] = val;
+            imgData.data[i + 3] = 7;
+        }
+        nCtx.putImageData(imgData, 0, 0);
+
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function drawEditorialCard(ctx, x, y, w, h, r, bgColor, borderColor = '#141518', shadowColor = '#141518', shadowOffset = 7) {
+            ctx.save();
+            if (shadowOffset > 0) {
+                ctx.fillStyle = shadowColor;
+                roundRect(ctx, x + shadowOffset, y + shadowOffset, w, h, r);
+                ctx.fill();
+            }
+            ctx.fillStyle = bgColor;
+            roundRect(ctx, x, y, w, h, r);
+            ctx.fill();
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = borderColor;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+            if (!text) return y;
+            const words = text.split(' ');
+            let line = '';
+            let curY = y;
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                const metrics = ctx.measureText(testLine);
+                if (metrics.width > maxWidth && n > 0) {
+                    ctx.fillText(line.trim(), x, curY);
+                    line = words[n] + ' ';
+                    curY += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line.trim(), x, curY);
+            return curY + lineHeight;
+        }
+
+        function formatSlideNum(n) {
+            return n < 10 ? `0${n}` : `${n}`;
+        }
+
+        function drawMacWindowHeader(ctx, x, y, w, filename, bgHeader = '#1E293B') {
+            ctx.save();
+            ctx.fillStyle = bgHeader;
+            roundRect(ctx, x, y, w, 58, 16);
+            ctx.fill();
+            ctx.fillRect(x, y + 40, w, 18);
+
+            // Três botões estilo Mac
+            const dots = ['#EF4444', '#F59E0B', '#10B981'];
+            dots.forEach((col, idx) => {
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.arc(x + 34 + idx * 26, y + 29, 8, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.fillStyle = '#CBD5E1';
+            ctx.font = '700 18px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(filename, x + w / 2, y + 35);
+            ctx.restore();
+        }
+
+        function renderCanvas() {
+            const data = slidesData[currentIndex];
+            const themeObj = themes[currentTheme];
+            const userHandle = document.getElementById('handleInput').value || '@seu.perfil.tech';
+
+            // Fundo principal
+            ctx.fillStyle = themeObj.bg;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Padrão de pontos discretos no fundo
+            ctx.fillStyle = themeObj.gridDot;
+            for (let gx = 40; gx < canvas.width; gx += 36) {
+                for (let gy = 170; gy < canvas.height - 70; gy += 36) {
+                    ctx.beginPath();
+                    ctx.arc(gx, gy, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Textura de granulado editorial
+            ctx.fillStyle = ctx.createPattern(noiseCanvas, 'repeat');
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Barra de topo fixa do slide
+            ctx.fillStyle = themeObj.cardBg;
+            ctx.fillRect(0, 0, canvas.width, 136);
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = themeObj.border;
+            ctx.beginPath();
+            ctx.moveTo(0, 136);
+            ctx.lineTo(canvas.width, 136);
+            ctx.stroke();
+
+            // Cabeçalho: Badge ou Número do Slide
+            if (data.type === 'cover' || data.type === 'outro') {
+                drawEditorialCard(ctx, 80, 42, 430, 52, 12, '#FFD43B', '#141518', '#141518', 4);
+                ctx.fillStyle = '#141518';
+                ctx.font = '800 19px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(data.badge, 295, 75);
+            } else {
+                drawEditorialCard(ctx, 80, 42, 105, 52, 12, data.accent, '#141518', '#141518', 4);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 24px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(data.num, 132, 76);
+
+                drawEditorialCard(ctx, 205, 42, 460, 52, 12, themeObj.cardBg, themeObj.border, themeObj.shadow, 4);
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(data.tag, 435, 75);
+            }
+
+            // Contador superior direito
+            ctx.fillStyle = themeObj.textMuted;
+            ctx.font = '700 18px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${currentIndex + 1} / ${slidesData.length} →`, canvas.width - 80, 75);
+
+            // ==========================================
+            // SLIDE 1 — CAPA
+            // ==========================================
+            if (data.type === 'cover') {
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 66px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 250, canvas.width - 160, 74);
+
+                ctx.fillStyle = themeObj.textMuted;
+                ctx.font = '600 31px "Inter", sans-serif';
+                nextY = drawWrappedText(ctx, data.subtitle, 80, nextY + 24, canvas.width - 160, 44);
+
+                // Ilustração Central da Capa (Editor Python c/ Mistério)
+                const boxX = 80, boxY = 530, boxW = canvas.width - 160, boxH = 510;
+                drawEditorialCard(ctx, boxX, boxY, boxW, boxH, 22, '#0F172A', '#141518', '#FFD43B', 10);
+                drawMacWindowHeader(ctx, boxX + 2, boxY + 2, boxW - 4, 'desafio_python.py — Python 3.12');
+
+                // Linhas de código preview na capa
+                ctx.textAlign = 'left';
+                ctx.font = '700 28px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#475569';
+                ctx.fillText('1', boxX + 45, boxY + 135);
+                ctx.fillText('2', boxX + 45, boxY + 190);
+                ctx.fillText('3', boxX + 45, boxY + 245);
+
+                ctx.fillStyle = '#E2E8F0';
+                ctx.fillText('nome = ', boxX + 95, boxY + 135);
+                ctx.fillStyle = '#A7F3D0';
+                ctx.fillText('"Maria"', boxX + 215, boxY + 135);
+
+                ctx.fillStyle = '#E2E8F0';
+                ctx.fillText('idade = ', boxX + 95, boxY + 190);
+                ctx.fillStyle = '#FDE047';
+                ctx.fillText('20', boxX + 230, boxY + 190);
+
+                ctx.fillStyle = '#38BDF8';
+                ctx.fillText('print', boxX + 95, boxY + 245);
+                ctx.fillStyle = '#E2E8F0';
+                ctx.fillText('("Você tem " + idade + " anos")', boxX + 180, boxY + 245);
+
+                // Card de interrogação de saída
+                drawEditorialCard(ctx, boxX + 45, boxY + 305, boxW - 90, 155, 16, '#1E293B', '#FFD43B', '#000000', 5);
+                ctx.fillStyle = '#FFD43B';
+                ctx.font = '800 22px "JetBrains Mono", monospace';
+                ctx.fillText('>>> EXECUTANDO SCRIPT...', boxX + 80, boxY + 355);
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 32px "Space Grotesk", sans-serif';
+                ctx.fillText('Qual será o resultado no terminal? 🤔', boxX + 80, boxY + 412);
+
+                // Botão CTA de arrastar
+                drawEditorialCard(ctx, 80, 1110, canvas.width - 160, 88, 18, '#FFD43B', '#141518', '#141518', 7);
+                ctx.fillStyle = '#141518';
+                ctx.font = '800 26px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(data.cta, canvas.width / 2, 1164);
+            }
+
+            // ==========================================
+            // SLIDE 2 — O CÓDIGO
+            // ==========================================
+            else if (data.type === 'code_slide') {
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 58px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 235, canvas.width - 160, 68);
+
+                ctx.fillStyle = themeObj.textMuted;
+                ctx.font = '600 30px "Inter", sans-serif';
+                nextY = drawWrappedText(ctx, data.subtitle, 80, nextY + 12, canvas.width - 160, 40);
+
+                // Janela grande de código
+                const codeX = 80, codeY = 365, codeW = canvas.width - 160, codeH = 540;
+                drawEditorialCard(ctx, codeX, codeY, codeW, codeH, 22, '#0F172A', '#141518', data.accent, 10);
+                drawMacWindowHeader(ctx, codeX + 2, codeY + 2, codeW - 4, 'main.py');
+
+                const lines = [
+                    { num: '1', text: data.line1, type: 'str_assign' },
+                    { num: '2', text: data.line2, type: 'int_assign' },
+                    { num: '3', text: '', type: 'empty' },
+                    { num: '4', text: data.line3, type: 'print1' },
+                    { num: '5', text: data.line4, type: 'print2' }
+                ];
+
+                lines.forEach((ln, idx) => {
+                    const ly = codeY + 145 + idx * 76;
+
+                    // Destaque sutil na linha 5
+                    if (ln.num === '5') {
+                        ctx.fillStyle = 'rgba(255, 212, 59, 0.1)';
+                        roundRect(ctx, codeX + 24, ly - 42, codeW - 48, 60, 10);
+                        ctx.fill();
+                    }
+
+                    ctx.fillStyle = '#475569';
+                    ctx.font = '700 26px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(ln.num, codeX + 75, ly);
+
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#F8FAFC';
+                    ctx.font = '700 27px "JetBrains Mono", monospace';
+                    ctx.fillText(ln.text, codeX + 115, ly);
+                });
+
+                // Dica visual das variáveis abaixo do código
+                const pillY = 965;
+                drawEditorialCard(ctx, 80, pillY, 440, 210, 18, themeObj.cardBg, themeObj.border, '#10B981', 6);
+                ctx.fillStyle = '#10B981';
+                ctx.font = '800 18px "JetBrains Mono", monospace';
+                ctx.fillText('VARIÁVEL 01', 115, pillY + 50);
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 28px "JetBrains Mono", monospace';
+                ctx.fillText('nome = "Maria"', 115, pillY + 105);
+                ctx.fillStyle = themeObj.textMuted;
+                ctx.font = '600 20px "Inter", sans-serif';
+                ctx.fillText('Texto entre aspas (str)', 115, pillY + 155);
+
+                drawEditorialCard(ctx, 560, pillY, 440, 210, 18, themeObj.cardBg, themeObj.border, '#F59E0B', 6);
+                ctx.fillStyle = '#D97706';
+                ctx.font = '800 18px "JetBrains Mono", monospace';
+                ctx.fillText('VARIÁVEL 02', 595, pillY + 50);
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 28px "JetBrains Mono", monospace';
+                ctx.fillText('idade = 20', 595, pillY + 105);
+                ctx.fillStyle = themeObj.textMuted;
+                ctx.font = '600 20px "Inter", sans-serif';
+                ctx.fillText('Número sem aspas (int)', 595, pillY + 155);
+            }
+
+            // ==========================================
+            // SLIDE 3 — HORA DE RESPONDER (ALTERNATIVAS)
+            // ==========================================
+            else if (data.type === 'quiz_options') {
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 56px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 230, canvas.width - 160, 64);
+
+                ctx.fillStyle = themeObj.textMuted;
+                ctx.font = '600 27px "Inter", sans-serif';
+                nextY = drawWrappedText(ctx, data.subtitle, 80, nextY + 10, canvas.width - 160, 38);
+
+                // Card A
+                const cX = 80, cW = canvas.width - 160;
+                drawEditorialCard(ctx, cX, 350, cW, 250, 20, themeObj.cardBg, themeObj.border, themeObj.shadow, 7);
+                drawEditorialCard(ctx, cX + 32, 385, 74, 74, 14, '#3B82F6', '#141518', '#141518', 3);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 34px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('A', cX + 69, 434);
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '700 26px "Inter", sans-serif';
+                ctx.fillText(data.optA, cX + 135, 415);
+
+                // Mini terminal dentro da opção A
+                ctx.fillStyle = '#0F172A';
+                roundRect(ctx, cX + 135, 438, cW - 175, 130, 12);
+                ctx.fill();
+                ctx.fillStyle = '#A7F3D0';
+                ctx.font = '600 22px "JetBrains Mono", monospace';
+                ctx.fillText(data.optA_sub1, cX + 165, 485);
+                ctx.fillText(data.optA_sub2, cX + 165, 535);
+
+                // Card B
+                drawEditorialCard(ctx, cX, 635, cW, 185, 20, themeObj.cardBg, themeObj.border, themeObj.shadow, 7);
+                drawEditorialCard(ctx, cX + 32, 675, 74, 74, 14, '#F59E0B', '#141518', '#141518', 3);
+                ctx.fillStyle = '#141518';
+                ctx.font = '800 34px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('B', cX + 69, 724);
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '700 26px "Inter", sans-serif';
+                drawWrappedText(ctx, data.optB, cX + 135, 705, cW - 175, 36);
+
+                // Card C
+                drawEditorialCard(ctx, cX, 855, cW, 185, 20, themeObj.cardBg, themeObj.border, themeObj.shadow, 7);
+                drawEditorialCard(ctx, cX + 32, 895, 74, 74, 14, '#8B5CF6', '#141518', '#141518', 3);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 34px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('C', cX + 69, 944);
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '700 26px "Inter", sans-serif';
+                drawWrappedText(ctx, data.optC, cX + 135, 925, cW - 175, 36);
+
+                // CTA Comente sua resposta
+                drawEditorialCard(ctx, cX, 1085, cW, 110, 18, '#FFD43B', '#141518', '#141518', 7);
+                ctx.fillStyle = '#141518';
+                ctx.font = '800 32px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(data.ctaComment, canvas.width / 2, 1152);
+            }
+
+            // ==========================================
+            // SLIDE 4 — RESPOSTA CORRETA
+            // ==========================================
+            else if (data.type === 'answer_reveal') {
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 58px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'left';
+                drawWrappedText(ctx, data.title, 80, 235, canvas.width - 160, 68);
+
+                // Grande Card de Revelação
+                drawEditorialCard(ctx, 80, 300, canvas.width - 160, 340, 24, '#DCFCE7', '#141518', '#059669', 9);
+
+                drawEditorialCard(ctx, 130, 345, 420, 74, 14, '#059669', '#141518', '#141518', 4);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 34px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(data.highlight, 340, 394);
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#064E3B';
+                ctx.font = '700 34px "Inter", sans-serif';
+                drawWrappedText(ctx, data.explanation, 130, 485, canvas.width - 260, 46);
+
+                // Terminal mostrando o que acontece
+                const termX = 80, termY = 685, termW = canvas.width - 160, termH = 330;
+                drawEditorialCard(ctx, termX, termY, termW, termH, 20, '#0F172A', '#141518', '#141518', 7);
+                drawMacWindowHeader(ctx, termX + 2, termY + 2, termW - 4, 'Terminal — Saída da Execução');
+
+                ctx.textAlign = 'left';
+                ctx.font = '700 24px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#A7F3D0';
+                ctx.fillText('Olá, Maria', termX + 45, termY + 125);
+
+                ctx.fillStyle = '#FCA5A5';
+                ctx.fillText('Traceback (most recent call last):', termX + 45, termY + 185);
+                ctx.fillText('  File "main.py", line 5, in <module>', termX + 45, termY + 225);
+                ctx.fillStyle = '#EF4444';
+                ctx.font = '800 23px "JetBrains Mono", monospace';
+                ctx.fillText('TypeError: can only concatenate str to str', termX + 45, termY + 275);
+
+                // Gancho "Mas por quê?"
+                drawEditorialCard(ctx, 80, 1065, canvas.width - 160, 125, 20, '#FFD43B', '#141518', '#141518', 7);
+                ctx.fillStyle = '#141518';
+                ctx.font = '800 42px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${data.hook} Arraste 👉`, canvas.width / 2, 1142);
+            }
+
+            // ==========================================
+            // SLIDE 5 — ENTENDA O ERRO
+            // ==========================================
+            else if (data.type === 'error_explanation') {
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 56px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 230, canvas.width - 160, 64);
+
+                ctx.fillStyle = themeObj.textMuted;
+                ctx.font = '600 28px "Inter", sans-serif';
+                ctx.fillText(data.intro, 80, 290);
+
+                // Bloco destacando a expressão com problema
+                drawEditorialCard(ctx, 80, 325, canvas.width - 160, 260, 20, '#0F172A', '#141518', '#DC2626', 8);
+                ctx.fillStyle = '#F8FAFC';
+                ctx.font = '800 33px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(data.codeSnippet, canvas.width / 2, 405);
+
+                // Etiquetas de tipos embaixo de cada parte
+                const types = [
+                    { label: '"Você tem "', type: 'str (Texto)', col: '#10B981', x: 145 },
+                    { label: 'idade (20)', type: 'int (Inteiro)', col: '#EF4444', x: 425 },
+                    { label: '" anos"', type: 'str (Texto)', col: '#10B981', x: 705 }
+                ];
+                types.forEach(t => {
+                    ctx.fillStyle = t.col;
+                    roundRect(ctx, t.x, 450, 230, 95, 14);
+                    ctx.fill();
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = '800 20px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(t.label, t.x + 115, 490);
+                    ctx.font = '700 18px "Inter", sans-serif';
+                    ctx.fillText(t.type, t.x + 115, 525);
+                });
+
+                // Explicação em texto
+                drawEditorialCard(ctx, 80, 635, canvas.width - 160, 540, 22, themeObj.cardBg, themeObj.border, themeObj.shadow, 8);
+
+                ctx.fillStyle = '#DC2626';
+                roundRect(ctx, 125, 685, 14, 440, 7);
+                ctx.fill();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '600 29px "Inter", sans-serif';
+                let py = drawWrappedText(ctx, data.p1, 170, 725, canvas.width - 290, 44);
+
+                ctx.fillStyle = themeObj.textMuted;
+                ctx.font = '600 29px "Inter", sans-serif';
+                py = drawWrappedText(ctx, data.p2, 170, py + 30, canvas.width - 290, 44);
+
+                // Badge TypeError
+                drawEditorialCard(ctx, 170, 1055, canvas.width - 300, 78, 14, '#FEE2E2', '#DC2626', '#141518', 4);
+                ctx.fillStyle = '#991B1B';
+                ctx.font = '800 24px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('⚠️ str + int = TypeError no Python!', canvas.width / 2 + 20, 1103);
+            }
+
+            // ==========================================
+            // SLIDE 6 — COMO CORRIGIR?
+            // ==========================================
+            else if (data.type === 'how_to_fix') {
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 56px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 230, canvas.width - 160, 64);
+
+                ctx.fillStyle = themeObj.textMuted;
+                ctx.font = '600 27px "Inter", sans-serif';
+                drawWrappedText(ctx, data.subtitle, 80, nextY + 10, canvas.width - 160, 38);
+
+                // Card Opção 1
+                drawEditorialCard(ctx, 80, 360, canvas.width - 160, 370, 22, themeObj.cardBg, themeObj.border, '#2563EB', 8);
+                drawEditorialCard(ctx, 120, 395, 220, 48, 10, '#DBEAFE', '#141518', '#141518', 3);
+                ctx.fillStyle = '#1E40AF';
+                ctx.font = '800 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('SOLUÇÃO #01', 230, 426);
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 28px "Space Grotesk", sans-serif';
+                ctx.fillText(data.opt1Title, 120, 490);
+
+                // Caixa de código Opção 1
+                drawEditorialCard(ctx, 120, 520, canvas.width - 240, 115, 16, '#0F172A', '#141518', '#141518', 4);
+                ctx.fillStyle = '#38BDF8';
+                ctx.font = '700 25px "JetBrains Mono", monospace';
+                ctx.fillText(data.opt1Code, 155, 588);
+
+                ctx.fillStyle = '#059669';
+                ctx.font = '700 21px "JetBrains Mono", monospace';
+                ctx.fillText('✓ str(idade) transforma 20 em "20"', 120, 688);
+
+                // Card Opção 2
+                drawEditorialCard(ctx, 80, 780, canvas.width - 160, 395, 22, themeObj.cardBg, themeObj.border, '#10B981', 8);
+                drawEditorialCard(ctx, 120, 815, 380, 48, 10, '#DCFCE7', '#141518', '#141518', 3);
+                ctx.fillStyle = '#065F46';
+                ctx.font = '800 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('SOLUÇÃO #02 • MAIS USADA ⭐', 310, 846);
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 28px "Space Grotesk", sans-serif';
+                ctx.fillText(data.opt2Title, 120, 910);
+
+                // Caixa de código Opção 2
+                drawEditorialCard(ctx, 120, 940, canvas.width - 240, 115, 16, '#0F172A', '#141518', '#141518', 4);
+                ctx.fillStyle = '#A7F3D0';
+                ctx.font = '700 27px "JetBrains Mono", monospace';
+                ctx.fillText(data.opt2Code, 155, 1008);
+
+                ctx.fillStyle = '#059669';
+                ctx.font = '700 21px "JetBrains Mono", monospace';
+                ctx.fillText('✓ Saída: Você tem 20 anos (Limpo e legível!)', 120, 1115);
+            }
+
+            // ==========================================
+            // SLIDE 7 — FINALIZAÇÃO
+            // ==========================================
+            else if (data.type === 'outro') {
+                ctx.fillStyle = themeObj.textMain;
+                ctx.font = '800 58px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 235, canvas.width - 160, 68);
+
+                ctx.fillStyle = themeObj.textMuted;
+                ctx.font = '600 29px "Inter", sans-serif';
+                nextY = drawWrappedText(ctx, data.subtitle, 80, nextY + 18, canvas.width - 160, 42);
+
+                // Resumo visual de aprendizado
+                const sumX = 80, sumY = 470, sumW = canvas.width - 160, sumH = 420;
+                drawEditorialCard(ctx, sumX, sumY, sumW, sumH, 22, themeObj.illusBg, themeObj.border, themeObj.shadow, 8);
+
+                ctx.fillStyle = '#141518';
+                ctx.font = '800 22px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('RESUMO RÁPIDO PARA SALVAR NA MEMÓRIA:', canvas.width / 2, sumY + 55);
+
+                const takeaways = [
+                    { icon: '❌', code: '"Texto " + 20', desc: 'Gera TypeError (str + int)', bg: '#FEE2E2' },
+                    { icon: '✅', code: '"Texto " + str(20)', desc: 'Converte int para string', bg: '#DBEAFE' },
+                    { icon: '🚀', code: 'f"Texto {idade}"', desc: 'f-string formata automaticamente', bg: '#DCFCE7' }
+                ];
+
+                takeaways.forEach((tk, i) => {
+                    const ty = sumY + 90 + i * 102;
+                    drawEditorialCard(ctx, sumX + 40, ty, sumW - 80, 82, 14, '#FFFFFF', '#141518', '#141518', 4);
+
+                    ctx.fillStyle = tk.bg;
+                    roundRect(ctx, sumX + 55, ty + 14, 54, 54, 10);
+                    ctx.fill();
+                    ctx.font = '28px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(tk.icon, sumX + 82, ty + 51);
+
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#141518';
+                    ctx.font = '800 22px "JetBrains Mono", monospace';
+                    ctx.fillText(tk.code, sumX + 130, ty + 48);
+
+                    ctx.fillStyle = '#52525B';
+                    ctx.font = '600 20px "Inter", sans-serif';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(tk.desc, sumX + sumW - 70, ty + 48);
+                });
+
+                // Card CTA de salvar e compartilhar
+                drawEditorialCard(ctx, 80, 945, canvas.width - 160, 230, 22, '#FFD43B', '#141518', '#141518', 8);
+                ctx.fillStyle = '#141518';
+                ctx.font = '800 30px "Space Grotesk", sans-serif';
+                ctx.textAlign = 'center';
+                drawWrappedText(ctx, data.ctaBox, canvas.width / 2, 1025, canvas.width - 240, 44);
+            }
+
+            // Rodapé com @ do perfil
+            ctx.fillStyle = themeObj.textMuted;
+            ctx.font = '700 19px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(userHandle, canvas.width / 2, canvas.height - 38);
+        }
+
+        function updateUI() {
+            const data = slidesData[currentIndex];
+            document.getElementById('btnSlideNum').textContent = currentIndex + 1;
+            document.getElementById('inspectorTag').textContent = `SLIDE ${formatSlideNum(currentIndex + 1)} / ${formatSlideNum(slidesData.length)}`;
+            document.getElementById('inspectorType').textContent = data.type.toUpperCase();
+            document.getElementById('inspectorTitle').textContent = data.title;
+
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === slidesData.length - 1;
+
+            const fieldsContainer = document.getElementById('editorFields');
+            fieldsContainer.innerHTML = '';
+
+            const createInput = (label, key, val) => `
+                <div>
+                    <label class="text-[11px] font-mono text-zinc-400 block mb-1">${label}</label>
+                    <input type="text" value="${(val || '').replace(/"/g, '&quot;')}" oninput="updateSlideField('${key}', this.value)"
+                        class="w-full bg-black/40 border border-white/10 rounded px-2.5 py-1.5 text-white text-xs font-medium focus:outline-none focus:border-yellow-400">
+                </div>
+            `;
+
+            fieldsContainer.innerHTML += createInput('Título', 'title', data.title);
+            if (data.subtitle !== undefined) fieldsContainer.innerHTML += createInput('Subtítulo', 'subtitle', data.subtitle);
+            if (data.cta !== undefined) fieldsContainer.innerHTML += createInput('Chamada (CTA)', 'cta', data.cta);
+            if (data.line1 !== undefined) {
+                fieldsContainer.innerHTML += createInput('Código Linha 1', 'line1', data.line1);
+                fieldsContainer.innerHTML += createInput('Código Linha 2', 'line2', data.line2);
+                fieldsContainer.innerHTML += createInput('Código Linha 4', 'line3', data.line3);
+                fieldsContainer.innerHTML += createInput('Código Linha 5', 'line4', data.line4);
+            }
+            if (data.optB !== undefined) {
+                fieldsContainer.innerHTML += createInput('Alternativa B', 'optB', data.optB);
+                fieldsContainer.innerHTML += createInput('Alternativa C', 'optC', data.optC);
+            }
+            if (data.explanation !== undefined) {
+                fieldsContainer.innerHTML += createInput('Destaque', 'highlight', data.highlight);
+                fieldsContainer.innerHTML += createInput('Explicação', 'explanation', data.explanation);
+            }
+            if (data.p1 !== undefined) {
+                fieldsContainer.innerHTML += createInput('Parágrafo 1', 'p1', data.p1);
+                fieldsContainer.innerHTML += createInput('Parágrafo 2', 'p2', data.p2);
+            }
+            if (data.opt1Code !== undefined) {
+                fieldsContainer.innerHTML += createInput('Código Opção 1', 'opt1Code', data.opt1Code);
+                fieldsContainer.innerHTML += createInput('Código Opção 2', 'opt2Code', data.opt2Code);
+            }
+            if (data.ctaBox !== undefined) {
+                fieldsContainer.innerHTML += createInput('Chamada Final', 'ctaBox', data.ctaBox);
+            }
+
+            renderThumbnails();
+            renderCanvas();
+        }
+
+        function updateSlideField(key, val) {
+            slidesData[currentIndex][key] = val;
+            renderCanvas();
+        }
+
+        function renderThumbnails() {
+            const thumbContainer = document.getElementById('slideThumbnails');
+            thumbContainer.innerHTML = '';
+            slidesData.forEach((s, i) => {
+                const btn = document.createElement('button');
+                btn.className = `px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border ${
+                    i === currentIndex 
+                        ? 'bg-[#FFD43B] text-black border-[#FFD43B] shadow-md' 
+                        : 'bg-[#161822] text-zinc-400 border-white/10 hover:text-white hover:bg-zinc-800'
+                }`;
+                btn.textContent = formatSlideNum(i + 1);
+                btn.onclick = () => {
+                    currentIndex = i;
+                    updateUI();
+                };
+                thumbContainer.appendChild(btn);
+            });
+        }
+
+        function nextSlide() {
+            if (currentIndex < slidesData.length - 1) {
+                currentIndex++;
+                updateUI();
+            }
+        }
+
+        function prevSlide() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateUI();
+            }
+        }
+
+        function setTheme(themeName) {
+            currentTheme = themeName;
+            document.getElementById('btn-theme-light').className = themeName === 'editorial-light' 
+                ? 'px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold' 
+                : 'px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white';
+            
+            document.getElementById('btn-theme-dark').className = themeName === 'neo-dark' 
+                ? 'px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold' 
+                : 'px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white';
+            
+            renderCanvas();
+        }
+
+        function downloadCurrentSlide() {
+            const link = document.createElement('a');
+            link.download = `desafio_python_slide_${formatSlideNum(currentIndex + 1)}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        async function downloadAllSlides() {
+            const originalIndex = currentIndex;
+            const btn = document.getElementById('btnDownloadAll');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<span>Baixando 7 PNGs...</span>`;
+            btn.disabled = true;
+
+            for (let i = 0; i < slidesData.length; i++) {
+                currentIndex = i;
+                updateUI();
+                await new Promise(resolve => setTimeout(resolve, 180));
+                
+                const link = document.createElement('a');
+                link.download = `desafio_python_slide_${formatSlideNum(i + 1)}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                await new Promise(resolve => setTimeout(resolve, 180));
+            }
+
+            currentIndex = originalIndex;
+            updateUI();
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        window.onload = function() {
+            updateUI();
+        };
+    </script>
+</body>
+</html>
