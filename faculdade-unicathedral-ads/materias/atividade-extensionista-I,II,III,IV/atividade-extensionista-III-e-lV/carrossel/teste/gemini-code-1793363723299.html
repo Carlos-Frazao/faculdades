@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estúdio de Carrossel — História da Internet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090A0F;
+            color: #F4F1EA;
+        }
+        .canvas-shadow {
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #12131A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2A2D3D;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3E435B;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-emerald-500 selection:text-white">
+
+    <!-- Top Header / Controls -->
+    <header class="border-b border-white/10 bg-[#0D0E15]/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#10B981] text-white flex items-center justify-center font-bold font-mono text-lg shadow-inner border border-white/20">
+                    🌐
+                </div>
+                <div>
+                    <h1 class="font-bold text-base tracking-tight text-white flex items-center gap-2">
+                        Carrossel Studio <span class="text-xs font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/20">História da Internet</span>
+                    </h1>
+                    <p class="text-xs text-zinc-400">Resolução Oficial Instagram: <strong class="text-zinc-200">1080 × 1350 px (9 Slides)</strong></p>
+                </div>
+            </div>
+
+            <!-- Customization & Export Actions -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center bg-[#161822] border border-white/10 rounded-lg px-3 py-1.5 text-sm">
+                    <span class="text-zinc-400 text-xs font-mono mr-2">Seu @:</span>
+                    <input id="handleInput" type="text" value="@seu.perfil.tech" 
+                        class="bg-transparent text-white font-mono text-xs focus:outline-none w-36"
+                        placeholder="@seu.perfil" oninput="renderCanvas()">
+                </div>
+
+                <div class="flex items-center bg-[#161822] border border-white/10 rounded-lg p-1 text-xs font-medium">
+                    <button onclick="setTheme('editorial-light')" id="btn-theme-light" class="px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold">
+                        Editorial (Claro)
+                    </button>
+                    <button onclick="setTheme('neo-dark')" id="btn-theme-dark" class="px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white">
+                        Dev Dark
+                    </button>
+                </div>
+
+                <button onclick="downloadCurrentSlide()" class="flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white border border-white/10 text-xs font-semibold px-3.5 py-2 rounded-lg transition-all active:scale-95">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    Baixar Slide <span id="btnSlideNum" class="font-mono">1</span>
+                </button>
+
+                <button onclick="downloadAllSlides()" id="btnDownloadAll" class="flex items-center gap-2 bg-[#10B981] hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition-all shadow-lg shadow-emerald-500/20 active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span>Baixar Todos</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col lg:flex-row items-center justify-center gap-8 max-w-7xl w-full mx-auto px-4 py-6">
+        
+        <div class="flex items-center justify-center gap-4 w-full lg:w-auto">
+            <button onclick="prevSlide()" class="p-3 rounded-full bg-[#161822] hover:bg-zinc-800 border border-white/10 text-white transition disabled:opacity-30" id="prevBtn" title="Slide Anterior">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+
+            <div class="relative group">
+                <canvas id="carouselCanvas" width="1080" height="1350" 
+                    class="w-[330px] sm:w-[400px] md:w-[432px] aspect-[4/5] rounded-xl canvas-shadow transition-transform duration-200">
+                </canvas>
+                <div class="absolute top-3 right-3 bg-black/80 backdrop-blur-md text-[11px] font-mono text-emerald-300 px-2.5 py-1 rounded-md border border-emerald-400/20 pointer-events-none">
+                    1080 × 1350 px
+                </div>
+            </div>
+
+            <button onclick="nextSlide()" class="p-3 rounded-full bg-[#161822] hover:bg-zinc-800 border border-white/10 text-white transition disabled:opacity-30" id="nextBtn" title="Próximo Slide">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="w-full lg:w-80 bg-[#12141D] border border-white/10 rounded-xl p-5 flex flex-col gap-4 self-stretch justify-between">
+            <div>
+                <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                    <span class="text-xs font-mono uppercase tracking-wider text-emerald-400" id="inspectorTag">SLIDE 01 / 09</span>
+                    <span class="text-xs text-zinc-400 font-mono" id="inspectorType">Capa</span>
+                </div>
+
+                <h2 class="font-bold text-white text-base mb-1" id="inspectorTitle">Capa do Carrossel</h2>
+                <p class="text-xs text-zinc-400 leading-relaxed mb-4">
+                    As imagens históricas enviadas são carregadas e emolduradas dinamicamente.
+                </p>
+
+                <div id="editorFields" class="space-y-3 text-xs">
+                    <!-- Gerado dinamicamente -->
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-white/10 flex flex-col gap-2">
+                <div class="text-[11px] text-zinc-400 flex items-center justify-between">
+                    <span>Navegue pelas setas <kbd class="px-1.5 py-0.5 bg-black/50 rounded border border-white/10 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 bg-black/50 rounded border border-white/10 font-mono">→</kbd></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Thumbnail Navigation Bar -->
+    <footer class="bg-[#0D0E15] border-t border-white/10 py-3 px-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-start md:justify-center gap-2.5 overflow-x-auto pb-1" id="slideThumbnails">
+            <!-- Gerado dinamicamente -->
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // MAPA DE IMAGENS DO USUÁRIO
+        // ==========================================
+        // O Canvas buscará exatamente os nomes dos arquivos que você fez upload.
+        // Abaixo está a indicação de qual imagem aparece em qual slide.
+        const imageUrls = {
+            'map_1969': 'MyScenari — Maintenance.jpg',
+            'map_sri': 'Today marks nearly 55 years since the first message was sent over ARPANET, the precursor to today’s internet.__SRI hosted one of the four original network nodes, along with UCLA, UC Santa Barbara… _ SRI.jpg',
+            'map_large': 'Internet - Primijenjena informatika.jpg',
+            'machine_login': 'Esto pasó con la primera palabra que se envió por Internet y por qué ahora la usas a diario.jpg',
+            'arpanet_team': 'Today’s Internet Still Relies on an ARPANET-Era Protocol_ The Request for Comments - IEEE Spectrum.jpg',
+            'tim_berners': 'Historia. 30 lat temu powstała pierwsza strona internetowa _ Newsweek.jpg',
+            'internet_born': 'The Internet at 50_ The Night the Internet Was Born.jpg'
+        };
+
+        const imageCache = {};
+
+        // Pré-carregamento das imagens
+        for (let key in imageUrls) {
+            const img = new Image();
+            img.onload = () => {
+                imageCache[key] = img;
+                renderCanvas(); // Re-renderiza o canvas quando a imagem estiver pronta
+            };
+            img.onerror = () => {
+                console.warn(`A imagem ${imageUrls[key]} não pôde ser carregada. Verifique se o arquivo está na mesma pasta do HTML.`);
+            };
+            img.src = imageUrls[key];
+        }
+
+        const slidesData = [
+            {
+                id: 1, type: 'cover', badge: 'CURIOSIDADE & TECNOLOGIA',
+                title: 'VOCÊ SABE COMO A INTERNET FOI CRIADA?',
+                subtitle: 'A tecnologia que usamos todos os dias tem uma história que começou há décadas!',
+                accent: '#10B981', visualType: 'cover_internet'
+            },
+            {
+                id: 2, type: 'concept', num: '01', tag: 'CONTEXTO HISTÓRICO',
+                title: 'A influência da Guerra Fria',
+                p1: 'Você sabia que a Guerra Fria teve influência no desenvolvimento da internet? Na década de 1960, os EUA buscavam desenvolver uma forma de comunicação mais resistente a ataques.',
+                p2: 'A ideia era criar uma rede descentralizada, capaz de transmitir informações mesmo que pontos fossem danificados. Foi nesse contexto que surgiu a ARPANET!',
+                accent: '#EF4444', visualType: 'cold_war'
+            },
+            {
+                id: 3, type: 'history', num: '02', tag: 'DÉCADA DE 60',
+                title: 'Tudo começou nos Estados Unidos 🇺🇸',
+                p1: 'No final da década de 1960, pesquisadores dos Estados Unidos começaram a desenvolver uma rede de computadores capaz de conectar diferentes instituições.',
+                p2: 'Um dos principais objetivos era permitir a comunicação e o compartilhamento de informações entre computadores distantes.',
+                imgKey: 'internet_born', imgCaption: 'Pesquisadores trabalhando nos primórdios das redes.',
+                accent: '#3B82F6', visualType: 'history_image'
+            },
+            {
+                id: 4, type: 'history', num: '03', tag: 'O NASCIMENTO DA REDE',
+                title: 'O nascimento da ARPANET',
+                p1: 'Em 1969, surgiu a ARPANET, uma rede desenvolvida com apoio da ARPA, uma agência de pesquisa do Departamento de Defesa dos EUA.',
+                p2: 'Um dos primeiros marcos foi conectar a Universidade da Califórnia (UCLA) ao Stanford Research Institute (SRI).',
+                imgKey: 'map_sri', imgCaption: 'Esboço original dos 4 primeiros nós da ARPANET (Dez/1969).',
+                accent: '#F59E0B', visualType: 'history_image'
+            },
+            {
+                id: 5, type: 'history', num: '04', tag: 'A PRIMEIRA MENSAGEM',
+                title: 'Uma mensagem que entrou para a história',
+                p1: 'A primeira tentativa de transmitir a palavra "LOGIN" terminou antes de ser concluída.',
+                p2: 'Os pesquisadores conseguiram enviar apenas as letras "LO" antes de o sistema apresentar falha. Mesmo assim, foi um passo histórico.',
+                imgKey: 'machine_login', imgCaption: 'Os enormes computadores que transmitiram as letras "LO".',
+                accent: '#EF4444', visualType: 'history_image'
+            },
+            {
+                id: 6, type: 'history', num: '05', tag: 'A EVOLUÇÃO E PROTOCOLOS',
+                title: 'A internet começou a evoluir',
+                p1: 'Com o passar dos anos, novas redes e tecnologias foram desenvolvidas para abranger mais instituições.',
+                p2: 'Em 1983, a ARPANET adotou o protocolo TCP/IP. Esse conjunto de protocolos estabeleceu as bases de comunicação da internet moderna.',
+                imgKey: 'map_large', imgCaption: 'A expansão agressiva dos nós da rede de computadores.',
+                accent: '#8B5CF6', visualType: 'history_image'
+            },
+            {
+                id: 7, type: 'history', num: '06', tag: 'A CRIAÇÃO DA TEIA',
+                title: 'E quando surgiu a World Wide Web?',
+                p1: 'Em 1989, Tim Berners-Lee propôs a World Wide Web (WWW) no CERN (Europa), permitindo organizar e acessar documentos por meio de links.',
+                p2: 'A internet é a infraestrutura de redes; já a Web é apenas um dos serviços que funcionam sobre ela!',
+                imgKey: 'tim_berners', imgCaption: 'Tim Berners-Lee e a invenção da World Wide Web.',
+                accent: '#06B6D4', visualType: 'history_image'
+            },
+            {
+                id: 8, type: 'concept', num: '07', tag: 'DIAS ATUAIS',
+                title: 'A internet que conhecemos hoje',
+                p1: 'Com a popularização dos computadores pessoais, navegadores e smartphones, a internet passou a fazer parte do cotidiano de bilhões de pessoas.',
+                p2: 'Hoje, utilizamos a rede para estudar, trabalhar, conversar, assistir vídeos e acessar serviços o tempo todo.',
+                accent: '#10B981', visualType: 'modern_internet'
+            },
+            {
+                id: 9, type: 'outro', badge: 'DEBATE & RESUMO',
+                title: 'Imaginava que a internet tinha uma história tão longa?',
+                subtitle: 'De uma rede experimental entre instituições de pesquisa a uma tecnologia que conecta o mundo inteiro!',
+                ctaQuestion: 'Você conhecia a história da internet?',
+                footerNote: '📌 Salve este post e compartilhe com alguém que também gosta de tecnologia!',
+                accent: '#3B82F6', visualType: 'outro_internet'
+            }
+        ];
+
+        let currentIndex = 0;
+        let currentTheme = 'editorial-light';
+        const canvas = document.getElementById('carouselCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const themes = {
+            'editorial-light': {
+                bg: '#F4F1EA', cardBg: '#FFFFFF', textMain: '#141518', textMuted: '#52525B',
+                border: '#141518', shadow: '#141518', illusBg: '#F8F6F0', gridDot: '#E4E0D5',
+                highlightBg: '#FEE2E2', highlightText: '#991B1B'
+            },
+            'neo-dark': {
+                bg: '#12141D', cardBg: '#1C1F2E', textMain: '#F8FAFC', textMuted: '#94A3B8',
+                border: '#2A2D3D', shadow: '#0B0D13', illusBg: '#161822', gridDot: '#252938',
+                highlightBg: '#450a0a', highlightText: '#FCA5A5'
+            }
+        };
+
+        const noiseCanvas = document.createElement('canvas');
+        noiseCanvas.width = 140; noiseCanvas.height = 140;
+        const nCtx = noiseCanvas.getContext('2d');
+        const imgData = nCtx.createImageData(140, 140);
+        for (let i = 0; i < imgData.data.length; i += 4) {
+            const val = Math.random() * 255;
+            imgData.data[i] = val; imgData.data[i + 1] = val; imgData.data[i + 2] = val; imgData.data[i + 3] = 6;
+        }
+        nCtx.putImageData(imgData, 0, 0);
+
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+        }
+
+        function drawEditorialCard(ctx, x, y, w, h, r, bgColor, borderColor = '#141518', shadowColor = '#141518', shadowOffset = 7) {
+            ctx.save();
+            if (shadowOffset > 0) {
+                ctx.fillStyle = shadowColor;
+                roundRect(ctx, x + shadowOffset, y + shadowOffset, w, h, r); ctx.fill();
+            }
+            ctx.fillStyle = bgColor;
+            roundRect(ctx, x, y, w, h, r); ctx.fill();
+            ctx.lineWidth = 3.5; ctx.strokeStyle = borderColor; ctx.stroke();
+            ctx.restore();
+        }
+
+        // Função essencial de medição e quebra de linha de texto
+        function getLines(ctx, text, maxWidth) {
+            if (!text) return [];
+            const words = text.split(' ');
+            const lines = [];
+            let line = '';
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                const metrics = ctx.measureText(testLine);
+                if (metrics.width > maxWidth && n > 0) {
+                    lines.push(line.trim());
+                    line = words[n] + ' ';
+                } else { line = testLine; }
+            }
+            lines.push(line.trim());
+            return lines;
+        }
+
+        function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+            const lines = getLines(ctx, text, maxWidth);
+            let curY = y;
+            for(let i=0; i<lines.length; i++) {
+                ctx.fillText(lines[i], x, curY);
+                curY += lineHeight;
+            }
+            return curY;
+        }
+
+        // Função de desenho de cartões de texto TOTALMENTE ajustada
+        function drawTextCard(ctx, x, y, width, height, paragraphs, lineColor, themeObj) {
+            ctx.fillStyle = themeObj.shadow;
+            roundRect(ctx, x + 6, y + 6, width, height, 20);
+            ctx.fill();
+
+            ctx.fillStyle = themeObj.cardBg;
+            ctx.strokeStyle = themeObj.border;
+            ctx.lineWidth = 4;
+            roundRect(ctx, x, y, width, height, 20);
+            ctx.fill();
+            ctx.stroke();
+
+            // Seta a fonte *antes* de calcular as linhas para garantir 100% de exatidão matemática
+            ctx.font = paragraphs[0].font;
+            const p1Lines = getLines(ctx, paragraphs[0].text, width - 100);
+            
+            let p2Lines = [];
+            if (paragraphs[1] && paragraphs[1].text) {
+                ctx.font = paragraphs[1].font;
+                p2Lines = getLines(ctx, paragraphs[1].text, width - 100);
+            }
+            
+            let totalInnerHeight = p1Lines.length * 36;
+            if (p2Lines.length > 0) {
+                totalInnerHeight += 20 + p2Lines.length * 35; 
+            }
+            
+            // Centralização perfeita: O eixo Y principal será alinhado com o centro absoluto da caixa!
+            let currentY = y + (height - totalInnerHeight) / 2 + 25; 
+            const startY = currentY - 25; 
+
+            // Desenha a barra verde/laranja centralizada
+            ctx.fillStyle = lineColor;
+            roundRect(ctx, x + 40, startY, 12, totalInnerHeight, 6);
+            ctx.fill();
+
+            // Escreve os textos
+            ctx.fillStyle = themeObj.textMain;
+            ctx.font = paragraphs[0].font;
+            p1Lines.forEach(line => {
+                ctx.fillText(line, x + 75, currentY);
+                currentY += 36;
+            });
+            
+            if (p2Lines.length > 0) {
+                currentY += 20; 
+                ctx.fillStyle = themeObj.textMuted;
+                ctx.font = paragraphs[1].font;
+                p2Lines.forEach(line => {
+                    ctx.fillText(line, x + 75, currentY);
+                    currentY += 35;
+                });
+            }
+        }
+
+        function formatSlideNum(n) { return n < 10 ? `0${n}` : `${n}`; }
+
+        function drawVisualIllustration(ctx, slideData, x, y, w, h, accent, themeObj) {
+            ctx.save();
+            const type = slideData.visualType;
+            
+            let dynamicH = h;
+            let polaroidW = w - 80;
+            let polaroidX = x + 40;
+            let innerW = polaroidW - 20;
+            let innerH = h - 160;
+
+            // Se for imagem histórica, ajusta a altura da polaroid dinamicamente
+            if (type === 'history_image' && imageCache[slideData.imgKey]) {
+                const img = imageCache[slideData.imgKey];
+                const imgAspect = (img.naturalWidth || img.width) / (img.naturalHeight || img.height);
+                
+                const maxInnerW = w - 100; 
+                const maxInnerH = h - 160; 
+                
+                innerW = maxInnerW;
+                innerH = innerW / imgAspect;
+                
+                if (innerH > maxInnerH) {
+                    innerH = maxInnerH;
+                    innerW = innerH * imgAspect;
+                }
+                
+                polaroidW = innerW + 20;
+                polaroidX = x + (w - polaroidW) / 2; // Centraliza a polaroid
+                dynamicH = innerH + 160; 
+            }
+
+            drawEditorialCard(ctx, x, y, w, dynamicH, 22, themeObj.illusBg, themeObj.border, themeObj.shadow, 8);
+            roundRect(ctx, x, y, w, dynamicH, 22); ctx.clip();
+
+            ctx.fillStyle = themeObj.gridDot;
+            for (let gx = x + 24; gx < x + w; gx += 28) {
+                for (let gy = y + 24; gy < y + dynamicH; gy += 28) {
+                    ctx.beginPath(); ctx.arc(gx, gy, 1.8, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+
+            const cx = x + w / 2;
+            const cy = y + dynamicH / 2;
+
+            if (type === 'cover_internet') {
+                ctx.font = '130px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🌐', cx - 120, cy - 20);
+                ctx.fillText('🖥️', cx + 120, cy - 20);
+                
+                ctx.strokeStyle = accent; ctx.lineWidth = 6; ctx.setLineDash([12, 12]);
+                ctx.beginPath(); ctx.moveTo(cx - 50, cy - 60); ctx.lineTo(cx + 50, cy - 60); ctx.stroke(); ctx.setLineDash([]);
+                
+                drawEditorialCard(ctx, cx - 180, cy + 90, 360, 60, 16, themeObj.cardBg, themeObj.border, themeObj.shadow, 5);
+                ctx.fillStyle = accent; ctx.font = '800 24px "Space Grotesk"'; ctx.fillText('1969 → DIAS DE HOJE', cx, cy + 130);
+            } 
+            else if (type === 'cold_war') {
+                const nodes = [
+                    {x: cx - 120, y: cy - 80, color: '#10B981', icon: '💻'},
+                    {x: cx + 120, y: cy - 80, color: '#10B981', icon: '💻'},
+                    {x: cx - 160, y: cy + 60, color: '#10B981', icon: '💻'},
+                    {x: cx + 160, y: cy + 60, color: '#10B981', icon: '💻'},
+                    {x: cx, y: cy + 140, color: '#10B981', icon: '💻'},
+                    {x: cx, y: cy + 20, color: '#EF4444', icon: '💥'} 
+                ];
+                
+                ctx.lineWidth = 4;
+                const connections = [
+                    [0, 1], [0, 2], [1, 3], [2, 4], [3, 4], 
+                    [0, 5], [1, 5], [2, 5], [3, 5], [4, 5]
+                ];
+                
+                connections.forEach(conn => {
+                    ctx.beginPath();
+                    ctx.moveTo(nodes[conn[0]].x, nodes[conn[0]].y);
+                    ctx.lineTo(nodes[conn[1]].x, nodes[conn[1]].y);
+                    if (conn[1] === 5) {
+                        ctx.strokeStyle = '#EF4444';
+                        ctx.setLineDash([8, 8]);
+                    } else {
+                        ctx.strokeStyle = themeObj.border;
+                        ctx.setLineDash([]);
+                    }
+                    ctx.stroke();
+                });
+                ctx.setLineDash([]);
+                
+                nodes.forEach(n => {
+                    drawEditorialCard(ctx, n.x - 35, n.y - 35, 70, 70, 14, themeObj.cardBg, themeObj.border, n.color, 5);
+                    ctx.font = '35px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(n.icon, n.x, n.y + 12);
+                });
+
+                drawEditorialCard(ctx, cx - 210, cy - 180, 420, 50, 10, '#FEE2E2', themeObj.border, '#EF4444', 4);
+                ctx.fillStyle = '#991B1B'; ctx.font = '800 18px "Space Grotesk"'; ctx.textAlign = 'center';
+                ctx.fillText('REDE DESCENTRALIZADA E RESILIENTE', cx, cy - 148);
+            }
+            else if (type === 'history_image') {
+                const img = imageCache[slideData.imgKey];
+                const picY = y + 40;
+                const picH = innerH + 20;
+
+                drawEditorialCard(ctx, polaroidX, picY, polaroidW, picH, 16, '#E2E8F0', themeObj.border, themeObj.shadow, 6);
+                
+                ctx.save();
+                roundRect(ctx, polaroidX + 10, picY + 10, innerW, innerH, 8);
+                ctx.clip();
+                if (img) {
+                    ctx.drawImage(img, polaroidX + 10, picY + 10, innerW, innerH);
+                } else {
+                    ctx.fillStyle = '#CBD5E1'; ctx.fillRect(polaroidX + 10, picY + 10, innerW, innerH);
+                    ctx.fillStyle = '#475569'; ctx.font = '700 16px "JetBrains Mono"'; ctx.textAlign = 'center';
+                    ctx.fillText('Imagem não encontrada:', cx, cy - 20);
+                    ctx.fillText(`'${slideData.imgKey}'`, cx, cy + 10);
+                }
+                ctx.restore();
+
+                drawEditorialCard(ctx, x + 60, y + dynamicH - 70, w - 120, 50, 10, themeObj.cardBg, themeObj.border, themeObj.shadow, 4);
+                ctx.fillStyle = themeObj.textMain; ctx.font = '700 14px "JetBrains Mono"'; ctx.textAlign = 'center';
+                ctx.fillText(`📸 ${slideData.imgCaption}`, cx, y + dynamicH - 38);
+            }
+            else if (type === 'modern_internet') {
+                const icons = ['📱', '💻', '☁️', '🌍', '🎮', '🛒'];
+                const cols = ['#DBEAFE', '#D1FAE5', '#FEF3C7', '#F3E8FF', '#FFE4E6', '#E0E7FF'];
+                const bcols = ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#F43F5E', '#4F46E5'];
+
+                // Centraliza a grade de ícones perfeitamente dentro da ilustração (dinâmica)
+                const startX = cx - 235; // Centro menos metade da largura total da grid
+                const startY = cy - 145; // Centro menos metade da altura total da grid
+
+                icons.forEach((ic, i) => {
+                    const idxX = i % 3; const idxY = Math.floor(i / 3);
+                    const tx = startX + idxX * 170;
+                    const ty = startY + idxY * 160;
+                    drawEditorialCard(ctx, tx, ty, 130, 130, 20, cols[i], themeObj.border, bcols[i], 5);
+                    ctx.font = '60px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(ic, tx + 65, ty + 85);
+                });
+            }
+            else if (type === 'outro_internet') {
+                ctx.font = '100px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('⏳', cx - 120, cy - 20);
+                ctx.fillText('🚀', cx + 120, cy - 20);
+                
+                drawEditorialCard(ctx, cx - 250, cy + 80, 500, 60, 16, '#E0F2FE', themeObj.border, '#0284C7', 5);
+                ctx.fillStyle = '#0369A1'; ctx.font = '800 24px "Space Grotesk"';
+                ctx.fillText('A evolução nunca para! 📈', cx, cy + 118);
+            }
+
+            ctx.restore();
+        }
+
+        function renderCanvas() {
+            const data = slidesData[currentIndex];
+            const themeObj = themes[currentTheme];
+            const userHandle = document.getElementById('handleInput').value || '@seu.perfil.tech';
+
+            ctx.fillStyle = themeObj.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = ctx.createPattern(noiseCanvas, 'repeat'); ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = themeObj.cardBg; ctx.fillRect(0, 0, canvas.width, 140);
+            ctx.lineWidth = 4; ctx.strokeStyle = themeObj.border;
+            ctx.beginPath(); ctx.moveTo(0, 140); ctx.lineTo(canvas.width, 140); ctx.stroke();
+
+            if (data.type === 'cover' || data.type === 'outro') {
+                drawEditorialCard(ctx, 80, 48, 420, 50, 12, data.accent, themeObj.border, themeObj.shadow, 4);
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center'; ctx.fillText(data.badge, 290, 80);
+            } else {
+                drawEditorialCard(ctx, 80, 48, 110, 50, 12, data.accent, themeObj.border, themeObj.shadow, 4);
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 24px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center'; ctx.fillText(data.num, 135, 82);
+
+                drawEditorialCard(ctx, 210, 48, 440, 50, 12, themeObj.cardBg, themeObj.border, themeObj.shadow, 4);
+                ctx.fillStyle = themeObj.textMain; ctx.font = '800 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center'; ctx.fillText(data.tag, 430, 81);
+            }
+
+            ctx.fillStyle = themeObj.textMuted; ctx.font = '700 16px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right'; ctx.fillText(`${currentIndex + 1} / ${slidesData.length} →`, canvas.width - 80, 80);
+
+            if (data.type === 'cover') {
+                ctx.fillStyle = themeObj.textMain; ctx.font = '800 58px "Space Grotesk", sans-serif'; ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 240, canvas.width - 160, 68);
+                ctx.fillStyle = themeObj.textMuted; ctx.font = '600 28px "Inter", sans-serif';
+                drawWrappedText(ctx, data.subtitle, 80, nextY + 20, canvas.width - 160, 40);
+
+                drawVisualIllustration(ctx, data, 80, 580, canvas.width - 160, 550, data.accent, themeObj);
+
+            } else if (data.type === 'history' || data.type === 'concept') {
+                ctx.fillStyle = themeObj.textMain; ctx.font = '800 52px "Space Grotesk", sans-serif'; ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 230, canvas.width - 160, 60);
+
+                // ==========================================
+                // SOLUÇÃO: CAIXA ABRAÇA O TEXTO
+                // A altura da caixa branca agora será EXATAMENTE o tamanho do texto 
+                // mais exatos 40 pixels de margem no topo e 40 pixels na base.
+                // ==========================================
+                ctx.font = '600 25px "Inter", sans-serif';
+                const lines1 = getLines(ctx, data.p1, canvas.width - 260).length;
+                ctx.font = '500 24px "Inter", sans-serif';
+                const lines2 = data.p2 ? getLines(ctx, data.p2, canvas.width - 260).length : 0;
+                
+                let totalTextHeight = lines1 * 36;
+                if (lines2 > 0) totalTextHeight += 20 + lines2 * 35;
+
+                // 80 pixels de folga total (40 em cima, 40 embaixo)
+                let boxHeight = totalTextHeight + 80; 
+
+                const textParagraphs = [
+                    {text: data.p1, font: '600 25px "Inter", sans-serif'},
+                    {text: data.p2, font: '500 24px "Inter", sans-serif'}
+                ];
+
+                const textCardY = nextY + 15;
+                drawTextCard(ctx, 80, textCardY, canvas.width - 160, boxHeight, textParagraphs, data.accent, themeObj);
+                
+                // Ocupa o restante do slide dinamicamente, mantendo sempre o espaço de respiro
+                let visualY = textCardY + boxHeight + 25; 
+                let visualH = 1150 - visualY; 
+                drawVisualIllustration(ctx, data, 80, visualY, canvas.width - 160, visualH, data.accent, themeObj);
+
+            } else if (data.type === 'outro') {
+                ctx.fillStyle = themeObj.textMain; ctx.font = '800 54px "Space Grotesk", sans-serif'; ctx.textAlign = 'left';
+                let nextY = drawWrappedText(ctx, data.title, 80, 230, canvas.width - 160, 64);
+                ctx.fillStyle = themeObj.textMuted; ctx.font = '600 28px "Inter", sans-serif';
+                nextY = drawWrappedText(ctx, data.subtitle, 80, nextY + 20, canvas.width - 160, 42);
+
+                drawVisualIllustration(ctx, data, 80, nextY + 30, canvas.width - 160, 450, data.accent, themeObj);
+
+                drawEditorialCard(ctx, 80, nextY + 530, canvas.width - 160, 115, 18, data.accent, themeObj.border, themeObj.shadow, 7);
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 24px "Space Grotesk", sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(data.ctaQuestion, canvas.width / 2, nextY + 598);
+
+                ctx.fillStyle = themeObj.textMuted; ctx.font = '700 17px "JetBrains Mono", monospace';
+                ctx.fillText(data.footerNote, canvas.width / 2, nextY + 700);
+            }
+
+            ctx.fillStyle = themeObj.textMuted; ctx.font = '700 16px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.fillText(userHandle, canvas.width / 2, canvas.height - 35);
+        }
+
+        function updateUI() {
+            const data = slidesData[currentIndex];
+            document.getElementById('btnSlideNum').textContent = currentIndex + 1;
+            document.getElementById('inspectorTag').textContent = `SLIDE ${formatSlideNum(currentIndex + 1)} / ${formatSlideNum(slidesData.length)}`;
+            document.getElementById('inspectorType').textContent = data.type.toUpperCase();
+            document.getElementById('inspectorTitle').textContent = data.title;
+
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === slidesData.length - 1;
+
+            const fieldsContainer = document.getElementById('editorFields');
+            fieldsContainer.innerHTML = '';
+
+            const createInput = (label, key, val) => `
+                <div>
+                    <label class="text-[11px] font-mono text-zinc-400 block mb-1">${label}</label>
+                    <input type="text" value="${val}" oninput="updateSlideField('${key}', this.value)"
+                        class="w-full bg-black/40 border border-white/10 rounded px-2.5 py-1.5 text-white text-xs font-medium focus:outline-none focus:border-emerald-500">
+                </div>
+            `;
+
+            if (data.type === 'cover' || data.type === 'outro') {
+                fieldsContainer.innerHTML += createInput('Título', 'title', data.title);
+                fieldsContainer.innerHTML += createInput('Subtítulo', 'subtitle', data.subtitle);
+                if (data.ctaQuestion) fieldsContainer.innerHTML += createInput('Chamada', 'ctaQuestion', data.ctaQuestion);
+            } else if (data.type === 'history' || data.type === 'concept') {
+                fieldsContainer.innerHTML += createInput('Título', 'title', data.title);
+                fieldsContainer.innerHTML += createInput('Parágrafo 1', 'p1', data.p1);
+                fieldsContainer.innerHTML += createInput('Parágrafo 2', 'p2', data.p2);
+                if (data.imgCaption) fieldsContainer.innerHTML += createInput('Legenda Imagem', 'imgCaption', data.imgCaption);
+            }
+
+            renderThumbnails();
+            renderCanvas();
+        }
+
+        function updateSlideField(key, val) {
+            slidesData[currentIndex][key] = val;
+            renderCanvas();
+        }
+
+        function renderThumbnails() {
+            const thumbContainer = document.getElementById('slideThumbnails');
+            thumbContainer.innerHTML = '';
+            slidesData.forEach((s, i) => {
+                const btn = document.createElement('button');
+                btn.className = `px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border ${
+                    i === currentIndex ? 'bg-emerald-500 text-white border-emerald-500 shadow-md' : 'bg-[#161822] text-zinc-400 border-white/10 hover:text-white hover:bg-zinc-800'
+                }`;
+                btn.textContent = formatSlideNum(i + 1);
+                btn.onclick = () => { currentIndex = i; updateUI(); };
+                thumbContainer.appendChild(btn);
+            });
+        }
+
+        function nextSlide() { if (currentIndex < slidesData.length - 1) { currentIndex++; updateUI(); } }
+        function prevSlide() { if (currentIndex > 0) { currentIndex--; updateUI(); } }
+
+        function setTheme(themeName) {
+            currentTheme = themeName;
+            document.getElementById('btn-theme-light').className = themeName === 'editorial-light' 
+                ? 'px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold' : 'px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white';
+            document.getElementById('btn-theme-dark').className = themeName === 'neo-dark' 
+                ? 'px-2.5 py-1 rounded-md transition-all bg-white text-black font-semibold' : 'px-2.5 py-1 rounded-md transition-all text-zinc-400 hover:text-white';
+            renderCanvas();
+        }
+
+        function downloadCurrentSlide() {
+            const link = document.createElement('a');
+            link.download = `historia_internet_slide_${formatSlideNum(currentIndex + 1)}.png`;
+            link.href = canvas.toDataURL('image/png'); link.click();
+        }
+
+        async function downloadAllSlides() {
+            const originalIndex = currentIndex;
+            const btn = document.getElementById('btnDownloadAll');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<span>Baixando ${slidesData.length} PNGs...</span>`; btn.disabled = true;
+
+            for (let i = 0; i < slidesData.length; i++) {
+                currentIndex = i; updateUI(); await new Promise(resolve => setTimeout(resolve, 150));
+                const link = document.createElement('a');
+                link.download = `historia_internet_slide_${formatSlideNum(i + 1)}.png`;
+                link.href = canvas.toDataURL('image/png'); link.click();
+                await new Promise(resolve => setTimeout(resolve, 150));
+            }
+            currentIndex = originalIndex; updateUI();
+            btn.innerHTML = originalText; btn.disabled = false;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        window.onload = function() { updateUI(); };
+    </script>
+</body>
+</html>
