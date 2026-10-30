@@ -1,4 +1,14 @@
 ### Ideias para Carrossel
+Curosidade:
+    
+    1. Como a internet foi criada?
+    #Como surgiu a criptografia?
+    #Quem foi o primeiro programador?
+    #Quem foi Alan Turing?
+
+
+teeees 
+
     1. O que é a nuvem, afinal?
     2. Cargos na área de TI
     3. Git e GitHub são a mesma coisa?
