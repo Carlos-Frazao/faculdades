@@ -29,7 +29,7 @@
 `` Carlos `` - `` Pavan `` - `` Danielson `` - `` Gabriel ``
 
 #### Grupo: Criação de carrosséis (1 pessoas)
-
+- Fazer toda a documentção do projeto e enviar.
 - `` Gabriel Loureiro``
 
 Membros: Will, Danielson, Fabio, Pavan, Gabriel e Murilo
