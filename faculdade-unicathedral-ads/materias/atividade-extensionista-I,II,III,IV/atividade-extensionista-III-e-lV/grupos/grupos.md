@@ -20,7 +20,7 @@
 ``  Fábio `` - ``  Murilo ``
 
 
-#### Grupo: Criação de carrosséis (3 pessoas)
+#### Grupo: Criação de carrosséis (4 pessoas)
 - Pesquisar temas relacionados à tecnologia.
 - Criar carrosséis educativos e informativos.
 - Desenvolver desafios de programação, como códigos em Python para o público descobrir o resultado.
@@ -28,12 +28,10 @@
 - Organizar os textos e elementos visuais dos slides.
 `` Carlos `` - `` Pavan `` - `` Danielson `` - `` Gabriel ``
 
-Membros: Will, Danielson, Fabio, Pavan, Gabriel e Murilo, 
+#### Grupo: Criação de carrosséis (1 pessoas)
 
+- `` Gabriel Loureiro``
 
-
-
-
-
+Membros: Will, Danielson, Fabio, Pavan, Gabriel e Murilo
 
 Nome do projeto `` PapoTech ``.
