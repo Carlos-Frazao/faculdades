@@ -17,6 +17,7 @@
 - Gravar a narração ou aparecer nos vídeos.
 - Editar os vídeos.
 - Adicionar legendas, imagens e efeitos.
+
 ``  Fábio `` - ``  Murilo ``
 
 
@@ -26,12 +27,14 @@
 - Desenvolver desafios de programação, como códigos em Python para o público descobrir o resultado.
 - Preparar as respostas e explicações dos desafios.
 - Organizar os textos e elementos visuais dos slides.
+
 `` Carlos `` - `` Pavan `` - `` Danielson `` - `` Gabriel ``
 
-#### Grupo: Criação de carrosséis (1 pessoas)
+#### Grupo: Documentação (1 pessoas)
 - Fazer toda a documentção do projeto e enviar.
-- `` Gabriel Loureiro``
 
-Membros: Will, Danielson, Fabio, Pavan, Gabriel e Murilo
+`` Gabriel Loureiro ``
 
-Nome do projeto `` PapoTech ``.
+    Membros: Will, Danielson, Fabio, Pavan, Gabriel e Murilo
+
+Nome do projeto `` Papo__Tech ``.
