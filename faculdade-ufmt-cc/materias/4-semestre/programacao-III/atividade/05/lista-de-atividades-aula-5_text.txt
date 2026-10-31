@@ -1,0 +1,62 @@
+1. Divisão Segura
+Escreva um programa Java que leia dois números inteiros e calcule a divisão do primeiro pelo
+segundo. Utilize try-catch para tratar a divisão por zero. Exiba uma mensagem amigável quando o
+divisor for zero e, caso contrário, apresente o resultado. Teste com pelo menos três pares de valores.
+Requisitos:
+(cid:127) O código deve compilar e executar em Java.
+(cid:127) Apresente mensagens claras para o usuário.
+(cid:127) Teste pelo menos um caso válido e um caso inválido.
+2. Conversão de Texto para Número
+Solicite ao usuário um valor inteiro como texto (String) e converta-o para int. Utilize try-catch para
+tratar NumberFormatException quando o texto não representar um inteiro válido. Inclua um bloco
+finally que sempre exiba “Encerrando programa...”. Teste com número válido, letras e número decimal.
+Requisitos:
+(cid:127) O código deve compilar e executar em Java.
+(cid:127) Apresente mensagens claras para o usuário.
+(cid:127) Teste pelo menos um caso válido e um caso inválido.
+3. Validação de Raiz Quadrada
+Implemente um método calcularRaiz(int numero) que retorne a raiz quadrada do número. Se o valor
+for negativo, lance uma IllegalArgumentException com mensagem explicativa. Declare na assinatura
+do método as exceções que forem necessárias e capture a exceção no main. Teste zero, número
+positivo e número negativo.
+Requisitos:
+(cid:127) O código deve compilar e executar em Java.
+(cid:127) Apresente mensagens claras para o usuário.
+(cid:127) Teste pelo menos um caso válido e um caso inválido.
+4. Acesso a Posições de um Vetor
+Crie um vetor de cinco nomes e solicite um índice para consultar um nome. Utilize try-catch para tratar
+o acesso a uma posição inexistente, incluindo índices negativos e maiores ou iguais ao tamanho do
+vetor. Apresente uma mensagem adequada sem encerrar inesperadamente. Teste diferentes índices.
+Requisitos:
+(cid:127) O código deve compilar e executar em Java.
+(cid:127) Apresente mensagens claras para o usuário.
+(cid:127) Teste pelo menos um caso válido e um caso inválido.
+5. Método com Exceção Propagada
+Crie um método validarIdade(int idade) que lance uma exceção quando a idade for negativa. Utilize
+throw para lançar a exceção e declare-a com throws quando aplicável. Invoque o método a partir de
+outro método e trate a exceção com try-catch. Comente no código a diferença entre throw e throws.
+Requisitos:
+(cid:127) O código deve compilar e executar em Java.
+(cid:127) Apresente mensagens claras para o usuário.
+(cid:127) Teste pelo menos um caso válido e um caso inválido.
+6. Registro de Produto com Tratamento de Erros
+Solicite descrição, preço e quantidade de um produto. Converta os dados numéricos digitados como
+texto e trate entradas incompatíveis. Se preço ou quantidade forem negativos, lance uma
+IllegalArgumentException. Com dados válidos, calcule o valor total do estoque. Utilize try-catch e
+finally para exibir uma mensagem de encerramento.
+Requisitos:
+(cid:127) O código deve compilar e executar em Java.
+(cid:127) Apresente mensagens claras para o usuário.
+(cid:127) Teste pelo menos um caso válido e um caso inválido.
+7. Desafio Integrador – Cadastro de Alunos
+Desenvolva um programa Java para cadastrar vários alunos. Para cada aluno, solicite nome, idade e
+nota. Trate entradas inválidas para idade e nota, incluindo texto onde se espera um número. A idade
+não pode ser negativa e a nota deve estar entre 0 e 10; para valores fora dessas faixas, lance uma
+exceção apropriada. Organize a validação em métodos separados e utilize throw, throws, try-catch e
+finally de forma coerente. O programa deve informar se cada cadastro foi aceito ou rejeitado e
+continuar permitindo novos cadastros após um erro. Ao final, apresente quantos cadastros foram
+aceitos e rejeitados. Teste entradas válidas e inválidas.
+Requisitos:
+(cid:127) O código deve compilar e executar em Java.
+(cid:127) Apresente mensagens claras para o usuário.
+(cid:127) Teste pelo menos um caso válido e um caso inválido.

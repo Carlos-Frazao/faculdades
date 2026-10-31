@@ -14,5 +14,6 @@
     25 horas. Introdução ao Excel
 	30 horas. Ativos Virtuais em Investigações Criminais	
 	80 horas. Acompanhamento e Fiscalização de Contratos Administrativos na Receita Federal do Brasil
+	30 horas. Fundamentos das Plataformas de Sensoriamento Inteligente
 
-	Restante: 0 horas, total 135
+	Restante: 0 horas, total 165
