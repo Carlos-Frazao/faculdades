@@ -48,6 +48,21 @@ body {
     align-items: center;
 }
 
+/* Links do menu público (Entrar / Criar conta) */
+.nav-conta a {
+    color: #fffdfd; /* Cor vermelha */
+    text-decoration: none;
+    font-weight: bold;
+    padding: 8px 16px;
+    border-radius: 4px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.nav-conta a:hover {
+    background-color: rgba(197, 243, 112, 0.15); /* Fundo vermelho bem suave ao passar o mouse */
+    color: #fcfafa; /* Fica um vermelho um pouco mais claro */
+}
+
 .nav-usuario {
     color: #ccc;
     font-weight: 500;
