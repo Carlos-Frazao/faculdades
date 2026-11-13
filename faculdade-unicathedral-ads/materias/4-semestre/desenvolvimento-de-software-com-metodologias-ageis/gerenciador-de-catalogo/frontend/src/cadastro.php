@@ -13,9 +13,8 @@ $login_anterior = $_GET['login'] ?? '';
 </head>
 <body>
     <header class="cabecalho-publico">
-        <h1>Gerenciamento de Catálogo</h1>
+        <h1><a href="index.php">Gerenciamento de Catálogo</a></h1>
         <nav class="nav-conta" aria-label="Navegação de conta">
-            <a href="index.php">Catálogo</a>
             <a href="login.php">Entrar</a>
         </nav>
     </header>
