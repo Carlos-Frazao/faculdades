@@ -141,7 +141,7 @@ try {
     <footer>
         <p>© 2026</p>
         <a href="https://github.com/Carlos-Frazao" target="_blank" rel="noopener noreferrer" class="github-link">
-            <img src="./components/icon/github.png" alt="GitHub Logo" class="github-logo" width="26" height="26">
+            <img src="https://cdn-icons-png.flaticon.com/128/1051/1051326.png" alt="GitHub Logo" class="github-logo" width="26" height="26">
         </a>
     </footer>
 </body>
