@@ -59,12 +59,12 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerenciador de Catálogo de Séries</title>
-    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/index.css">
     <link rel="icon" type="image/png" href="./components/favicon/favicon.png">   
 </head>
 <body>
     <header class="cabecalho-publico">
-        <h1>Gerenciamento de Catálogo</h1>
+        <h1><a href="index.php">Gerenciamento de Catálogo</a></h1>
         <nav class="nav-conta" aria-label="Navegação de conta">
             <?php if ($usuario_logado): ?>
                 <span class="nav-usuario">Olá, <strong><?php echo $usuario_nome; ?></strong></span>
@@ -141,7 +141,7 @@ try {
     <footer>
         <p>© 2026</p>
         <a href="https://github.com/Carlos-Frazao" target="_blank" rel="noopener noreferrer" class="github-link">
-            <img src="./components/ico/github.png" alt="GitHub Logo" class="github-logo" width="26" height="26">
+            <img src="https://cdn-icons-png.flaticon.com/128/1051/1051326.png" alt="GitHub Logo" class="github-logo" width="26" height="26">
         </a>
     </footer>
 </body>
