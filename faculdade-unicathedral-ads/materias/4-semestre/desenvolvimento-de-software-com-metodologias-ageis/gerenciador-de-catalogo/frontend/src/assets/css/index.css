@@ -59,7 +59,7 @@ body {
 }
 
 .nav-conta a:hover {
-    background-color: rgba(197, 243, 112, 0.15); /* Fundo vermelho bem suave ao passar o mouse */
+    background-color: rgba(255,255,255,0.2); /* Fundo cinza bem suave ao passar o mouse */
     color: #fcfafa; /* Fica um vermelho um pouco mais claro */
 }
 
