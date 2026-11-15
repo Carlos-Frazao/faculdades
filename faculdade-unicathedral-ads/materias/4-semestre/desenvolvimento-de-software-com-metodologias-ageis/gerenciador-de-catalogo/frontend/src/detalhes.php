@@ -78,7 +78,6 @@ try {
 </head>
 <body>
     <header class="cabecalho-publico">
-        <h1><a href="detalhes.php">Gerenciamento de Catálogo</a></h1>
         <h1><a href="detalhes.php?id=<?php echo $idseries; ?>">Gerenciamento de Catálogo</a></h1>
         <nav class="nav-conta" aria-label="Navegação de conta">
             <?php if ($usuario_logado): ?>
