@@ -50,7 +50,7 @@ $nome_serie = htmlspecialchars($personagem['serie_titulo']);
 </head>
 <body>
     <header class="cabecalho-publico">
-        <h1><a href="personagem.php">Gerenciamento de Catálogo</a></h1>
+        <h1><a href="personagem.php?id=<?php echo $idpersonagens; ?>">Gerenciamento de Catálogo</a></h1>
         <nav class="nav-conta" aria-label="Navegação de conta">
             <?php if ($usuario_logado): ?>
                 <span class="nav-usuario">Olá, <strong><?php echo $usuario_nome; ?></strong></span>
