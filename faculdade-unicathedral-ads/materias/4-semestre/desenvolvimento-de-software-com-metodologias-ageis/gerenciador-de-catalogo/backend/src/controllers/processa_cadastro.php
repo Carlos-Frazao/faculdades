@@ -15,7 +15,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if ($tipo_cadastro === 'serie') {
 
             $titulo         = trim($_POST['titulo'] ?? '');
-            $descricao      = trim($_POST['descricao'] ?? '');
+            $descricao      = trim($_POST['descricao_serie'] ?? '');
             $ano_lancamento = $_POST['ano_lancamento'] ?? null;
             $genero         = trim($_POST['genero'] ?? '');
             $url_capa       = trim($_POST['url_capa'] ?? '');
@@ -39,7 +39,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         } elseif ($tipo_cadastro === 'personagem') {
 
             $nome_personagem     = trim($_POST['nome_personagem'] ?? '');
-            $descricao_personagem = trim($_POST['descricao'] ?? '');
+            $descricao_personagem = trim($_POST['descricao_personagem'] ?? '');
             $url_foto_personagem = trim($_POST['url_foto_personagem'] ?? '');
             $series_idseries     = $_POST['series_idseries'] ?? null;
 
