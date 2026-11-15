@@ -78,9 +78,8 @@ try {
 </head>
 <body>
     <header class="cabecalho-publico">
-        <h1>Gerenciamento de Catálogo</h1>
+        <h1><a href="index.php">Gerenciamento de Catálogo</a></h1>
         <nav class="nav-conta" aria-label="Navegação de conta">
-            <a href="index.php">Catálogo</a>
             <?php if ($usuario_logado): ?>
                 <span class="nav-usuario">Olá, <strong><?php echo $usuario_nome; ?></strong></span>
                 <a href="../../backend/src/controllers/logout_usuario.php?voltar_para=<?php echo urlencode("detalhes.php?id=$idseries"); ?>">Sair</a>
