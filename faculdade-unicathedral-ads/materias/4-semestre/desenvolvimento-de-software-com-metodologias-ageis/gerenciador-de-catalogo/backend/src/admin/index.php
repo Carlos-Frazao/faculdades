@@ -76,7 +76,7 @@ $curtidas_admin = $stmt_curtidas->fetchAll(PDO::FETCH_ASSOC);
                     <input type="text" name="titulo" id="titulo_serie">
 
                     <label>Descrição:</label>
-                    <textarea name="descricao" id="descricao_serie" rows="3"></textarea>
+                    <textarea name="descricao_serie" id="descricao_serie" rows="3"></textarea>
 
                     <label>Ano Lançamento:</label>
                     <select name="ano_lancamento" id="ano_lancamento" required>
@@ -118,7 +118,7 @@ $curtidas_admin = $stmt_curtidas->fetchAll(PDO::FETCH_ASSOC);
                     <input type="text" name="nome_personagem" id="nome_personagem">
 
                     <label for="sinopse">Sinopse do Personagem:</label>
-                    <input type="text" name="descricao" id="descricao" placeholder="Informe a sinopse">
+                    <input type="text" name="descricao_personagem" id="descricao_personagem" placeholder="Informe a sinopse">
                     
                     <label>URL da Foto:</label>
                     <input type="text" name="url_foto_personagem" id="url_foto_personagem">
