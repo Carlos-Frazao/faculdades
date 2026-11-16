@@ -1,0 +1,7 @@
+package model.navios;
+
+public class Encouracado extends Navio {
+    public Encouracado() {
+        super("Encouraçado", 4);
+    }
+}
