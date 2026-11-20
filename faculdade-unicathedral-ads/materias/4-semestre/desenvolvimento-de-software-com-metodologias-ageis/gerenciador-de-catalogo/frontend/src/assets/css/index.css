@@ -63,10 +63,12 @@ body {
     color: #fcfafa; /* Fica um vermelho um pouco mais claro */
 }
 
+/* Saudação do usuário logado com o mesmo destaque dos links do menu */
 .nav-usuario {
-    color: #ccc;
-    font-weight: 500;
-    font-size: 0.95rem;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 1rem;
+    padding: 8px 16px;
 }
 
 .btn-sair {
