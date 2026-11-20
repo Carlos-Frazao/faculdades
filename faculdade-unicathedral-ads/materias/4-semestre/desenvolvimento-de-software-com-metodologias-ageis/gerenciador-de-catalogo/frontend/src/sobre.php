@@ -15,7 +15,7 @@ $usuario_nome = $usuario_logado ? htmlspecialchars($_SESSION['usuario_nome']) : 
 </head>
 <body>
     <header class="cabecalho-publico">
-        <h1>Gerenciamento de Catálogo</h1>
+        <h1><a href="index.php">Gerenciamento de Catálogo</a></h1>
         <nav class="nav-conta" aria-label="Navegação de conta">
             <a href="index.php">Catálogo</a>
             <?php if ($usuario_logado): ?>
@@ -29,16 +29,16 @@ $usuario_nome = $usuario_logado ? htmlspecialchars($_SESSION['usuario_nome']) : 
     </header>
 
     <main class="container">
-        <section class="card" style="max-width: 800px; margin: 40px auto; padding: 30px;">
-            <h1 style="color: #222; margin-bottom: 20px;">Sobre este Projeto</h1>
+        <section class="sobre-card">
+            <h1>Sobre este Projeto</h1>
 
-            <h2 style="color: #3583f8; margin-top: 30px; margin-bottom: 15px;">📋 O Projeto</h2>
-            <p style="color: #555; line-height: 1.6; margin-bottom: 20px;">
+            <h2>📋 O Projeto</h2>
+            <p>
                 Este é um Gerenciador de Catálogo de Séries e Filmes, desenvolvido como projeto acadêmico da disciplina de <strong>Desenvolvimento de Software com Metodologias Ágeis</strong> na Universidade Catedral, 4º semestre de Análise e Desenvolvimento de Sistemas.
             </p>
 
-            <h2 style="color: #3583f8; margin-top: 30px; margin-bottom: 15px;">🎯 Funcionalidades</h2>
-            <ul style="color: #555; line-height: 1.8; margin-bottom: 20px;">
+            <h2>🎯 Funcionalidades</h2>
+            <ul>
                 <li><strong>Catálogo Público:</strong> Navegue por séries e filmes com filtros por gênero e década</li>
                 <li><strong>Criação de Conta:</strong> Registre-se para deixar comentários e curtir suas obras favoritas</li>
                 <li><strong>Comentários:</strong> Compartilhe sua opinião sobre cada série ou filme</li>
@@ -46,19 +46,19 @@ $usuario_nome = $usuario_logado ? htmlspecialchars($_SESSION['usuario_nome']) : 
                 <li><strong>Painel Administrativo:</strong> Gerenciar o catálogo, moderar comentários e visualizar estatísticas</li>
             </ul>
 
-            <h2 style="color: #3583f8; margin-top: 30px; margin-bottom: 15px;">🛠️ Tecnologias Utilizadas</h2>
-            <ul style="color: #555; line-height: 1.8; margin-bottom: 20px;">
+            <h2>🛠️ Tecnologias Utilizadas</h2>
+            <ul>
                 <li><strong>Backend:</strong> PHP 8.5 com PDO</li>
                 <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript</li>
                 <li><strong>Banco de Dados:</strong> PostgreSQL (Supabase)</li>
                 <li><strong>Autenticação:</strong> Sessões PHP com hash de senha seguro</li>
             </ul>
 
-            <h2 style="color: #3583f8; margin-top: 30px; margin-bottom: 15px;">👥 Segurança</h2>
-            <p style="color: #555; line-height: 1.6; margin-bottom: 20px;">
+            <h2>👥 Segurança</h2>
+            <p>
                 Este projeto implementa práticas modernas de segurança:
             </p>
-            <ul style="color: #555; line-height: 1.8; margin-bottom: 20px;">
+            <ul>
                 <li>Senhas armazenadas com hash <code>password_hash()</code></li>
                 <li>Proteção contra injeção SQL com prepared statements</li>
                 <li>Escape de saída contra XSS</li>
@@ -66,8 +66,8 @@ $usuario_nome = $usuario_logado ? htmlspecialchars($_SESSION['usuario_nome']) : 
                 <li>Row Level Security no banco de dados</li>
             </ul>
 
-            <h2 style="color: #3583f8; margin-top: 30px; margin-bottom: 15px;">📝 Requisistos Funcionais Implementados</h2>
-            <ul style="color: #555; line-height: 1.8; margin-bottom: 20px;">
+            <h2>📝 Requisitos Funcionais Implementados</h2>
+            <ul>
                 <li>✅ <strong>RF01:</strong> Visualizar catálogo de séries com filtros</li>
                 <li>✅ <strong>RF02:</strong> Detalhes de série com elenco</li>
                 <li>✅ <strong>RF03:</strong> Gerenciamento administrativo</li>
@@ -75,8 +75,8 @@ $usuario_nome = $usuario_logado ? htmlspecialchars($_SESSION['usuario_nome']) : 
                 <li>✅ <strong>RF05:</strong> Curtidas (likes) de usuários autenticados</li>
             </ul>
 
-            <div style="background-color: #f8f9fa; padding: 20px; border-radius: 6px; margin-top: 30px; text-align: center;">
-                <p style="color: #666; margin: 0;">
+            <div class="sobre-destaque">
+                <p>
                     Desenvolvido com ❤️ para a disciplina de Desenvolvimento de Software com Metodologias Ágeis
                 </p>
             </div>
