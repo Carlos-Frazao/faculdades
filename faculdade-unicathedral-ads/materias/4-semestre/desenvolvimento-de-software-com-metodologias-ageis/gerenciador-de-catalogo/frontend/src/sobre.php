@@ -11,7 +11,7 @@ $usuario_nome = $usuario_logado ? htmlspecialchars($_SESSION['usuario_nome']) : 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sobre - Gerenciador de Catálogo</title>
-    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/sobre.css">
 </head>
 <body>
     <header class="cabecalho-publico">
