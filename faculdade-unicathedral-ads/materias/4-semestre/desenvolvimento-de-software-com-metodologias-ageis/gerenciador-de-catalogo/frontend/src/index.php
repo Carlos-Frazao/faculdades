@@ -70,6 +70,7 @@ try {
                 <span class="nav-usuario">Olá, <strong><?php echo $usuario_nome; ?></strong></span>
                 <a href="../../backend/src/controllers/logout_usuario.php">Sair</a>
             <?php else: ?>
+                <a href="sobre.php">Sobre</a>
                 <a href="login.php">Entrar</a>
                 <a href="cadastro.php">Criar conta</a>
             <?php endif; ?>
