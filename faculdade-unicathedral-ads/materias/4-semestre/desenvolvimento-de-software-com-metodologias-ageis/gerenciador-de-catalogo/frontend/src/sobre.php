@@ -84,7 +84,10 @@ $usuario_nome = $usuario_logado ? htmlspecialchars($_SESSION['usuario_nome']) : 
     </main>
 
     <footer>
-        <p>Catálogo desenvolvido para o projeto ksksksk</p>
+        <p>© 2026</p>
+        <a href="https://github.com/Carlos-Frazao" target="_blank" rel="noopener noreferrer" class="github-link">
+            <img src="https://cdn-icons-png.flaticon.com/128/1051/1051326.png" alt="GitHub Logo" class="github-logo" width="26" height="26">
+        </a>
     </footer>
 </body>
 </html>
