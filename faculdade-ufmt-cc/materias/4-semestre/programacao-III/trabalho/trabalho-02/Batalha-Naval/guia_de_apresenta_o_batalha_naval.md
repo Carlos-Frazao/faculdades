@@ -144,3 +144,6 @@ if (nome == null || nome.trim().isEmpty()) {
 this.partida = new Partida(nome);
 ```
 *(E lembre-se de passar esse mesmo `nome` se criar uma nova partida no método `embaralharTudo()`).*
+
+### Modificação
+
