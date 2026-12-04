@@ -3,7 +3,9 @@ package visao;
 import controle.Partida;
 import model.enums.ResultadoTiro;
 import model.excecoes.TiroRepetidoException;
+import model.navios.Navio;
 import model.tabuleiro.Posicao;
+import model.tabuleiro.Tabuleiro;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -36,8 +38,6 @@ public class TelaJogo extends JFrame {
 
         this.setTitle("Batalha Naval - Combate");
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        
-        // Mudamos o layout da janela toda para BorderLayout para caber o placar no topo
         this.setLayout(new BorderLayout(0, 10)); 
 
         // --- PAINEL DO PLACAR (NORTE) ---
@@ -49,7 +49,7 @@ public class TelaJogo extends JFrame {
         
         lblPlacarPC = new JLabel("Navios inimigos afundados: 0/6", SwingConstants.CENTER);
         lblPlacarPC.setFont(new Font("Arial", Font.BOLD, 14));
-        lblPlacarPC.setForeground(new Color(0, 100, 0)); // Verde escuro
+        lblPlacarPC.setForeground(new Color(0, 100, 0));
 
         painelPlacar.add(lblPlacarHumano);
         painelPlacar.add(lblPlacarPC);
@@ -97,7 +97,6 @@ public class TelaJogo extends JFrame {
         painelCentral.add(painelEsquerdo);
         painelCentral.add(painelDireito);
         
-        // Adicionamos os tabuleiros no centro da janela
         this.add(painelCentral, BorderLayout.CENTER);
 
         this.pack();
@@ -119,7 +118,7 @@ public class TelaJogo extends JFrame {
             } else if (resultado == ResultadoTiro.ACERTO) {
                 botao.setBackground(Color.RED); 
             } else if (resultado == ResultadoTiro.AFUNDOU) {
-                botao.setBackground(Color.BLACK); 
+                pintarNavioAfundado(partida.getComputador().getMeuTabuleiro(), botoesComputador, l, c);
                 naviosAfundadosPC++;
                 lblPlacarPC.setText("Navios inimigos afundados: " + naviosAfundadosPC + "/" + TOTAL_NAVIOS);
                 JOptionPane.showMessageDialog(this, "Fogo! Você afundou um navio inimigo!");
@@ -153,7 +152,7 @@ public class TelaJogo extends JFrame {
                 } else if (resultado == ResultadoTiro.ACERTO) {
                     botao.setBackground(Color.RED); 
                 } else if (resultado == ResultadoTiro.AFUNDOU) {
-                    botao.setBackground(Color.BLACK);
+                    pintarNavioAfundado(partida.getHumano().getMeuTabuleiro(), botoesHumano, l, c);
                     naviosAfundadosHumano++;
                     lblPlacarHumano.setText("Seus navios perdidos: " + naviosAfundadosHumano + "/" + TOTAL_NAVIOS);
                     JOptionPane.showMessageDialog(this, "Cuidado! O PC afundou um dos seus navios!");
@@ -161,14 +160,14 @@ public class TelaJogo extends JFrame {
                 }
                 
                 tiroValido = true; 
-
+                
             } catch (TiroRepetidoException e) {
                 // Silencioso, repete o sorteio se acertar o mesmo lugar
             }
         }
     }
     
-    // Método novo que checa quem chegou a 6 navios afundados primeiro
+    // Checa quem chegou a 6 navios afundados primeiro
     private void verificarFimDeJogo() {
         if (naviosAfundadosPC == TOTAL_NAVIOS) {
             JOptionPane.showMessageDialog(this, "VITÓRIA! Você destruiu toda a frota inimiga!", "Fim de Jogo", JOptionPane.INFORMATION_MESSAGE);
@@ -176,6 +175,21 @@ public class TelaJogo extends JFrame {
         } else if (naviosAfundadosHumano == TOTAL_NAVIOS) {
             JOptionPane.showMessageDialog(this, "DERROTA! O Computador destruiu sua frota.", "Fim de Jogo", JOptionPane.ERROR_MESSAGE);
             System.exit(0); 
+        }
+    }
+    // Modificação: Destaca os navios afundados com uma cor única
+    // Função pintar o barco afundado depois.
+    // Pinta todas as células do navio que acabou de afundar de preto
+    private void pintarNavioAfundado(Tabuleiro tabuleiro, BotaoCelula[][] botoes, int linha, int coluna) {
+        Navio navioAfundado = tabuleiro.getMatriz()[linha][coluna].getNavio();
+        if (navioAfundado == null) return;
+
+        for (int i = 0; i < 10; i++) {
+            for (int j = 0; j < 10; j++) {
+                if (tabuleiro.getMatriz()[i][j].getNavio() == navioAfundado) {
+                    botoes[i][j].setBackground(Color.PINK);
+                }
+            }
         }
     }
 }
