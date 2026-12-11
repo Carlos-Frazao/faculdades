@@ -1,0 +1,144 @@
+﻿/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE */;
+/*!40101 SET SQL_MODE='STRICT_TRANS_TABLES,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES */;
+/*!40103 SET SQL_NOTES='ON' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS */;
+/*!40014 SET FOREIGN_KEY_CHECKS=0 */;
+
+
+DROP DATABASE IF EXISTS `empresa`;
+CREATE DATABASE `empresa` /*!40100 DEFAULT CHARACTER SET latin1 */;
+USE `empresa`;
+DROP TABLE IF EXISTS `departamento`;
+CREATE TABLE `departamento` (
+  `DNOME` varchar(15) NOT NULL,
+  `DNUMERO` int(5) NOT NULL,
+  `CPF_GERENTE` char(11) NOT NULL,
+  `DATA_INICIO_GERENTE` date DEFAULT NULL,
+  PRIMARY KEY (`DNUMERO`),
+  UNIQUE KEY `DNOME` (`DNOME`),
+  KEY `CPF_GERENTE` (`CPF_GERENTE`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+LOCK TABLES `departamento` WRITE;
+/*!40000 ALTER TABLE `departamento` DISABLE KEYS */;
+INSERT INTO `departamento` VALUES ('Matriz',1,'88866555576','1899-12-30');
+INSERT INTO `departamento` VALUES ('Administração',4,'98765432168','1995-01-01');
+INSERT INTO `departamento` VALUES ('Pesquisa',5,'33344555587','1988-05-22');
+/*!40000 ALTER TABLE `departamento` ENABLE KEYS */;
+UNLOCK TABLES;
+DROP TABLE IF EXISTS `dependente`;
+CREATE TABLE `dependente` (
+  `FCPF` char(11) NOT NULL,
+  `NOME_DEPENDENTE` varchar(15) NOT NULL,
+  `SEXO` char(1) DEFAULT NULL,
+  `DATANASC` date DEFAULT NULL,
+  `PARENTESCO` varchar(8) DEFAULT NULL,
+  PRIMARY KEY (`FCPF`,`NOME_DEPENDENTE`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+LOCK TABLES `dependente` WRITE;
+/*!40000 ALTER TABLE `dependente` DISABLE KEYS */;
+INSERT INTO `dependente` VALUES ('123456','Bruno','M','1987-11-05','Filho');
+INSERT INTO `dependente` VALUES ('123456','MARCELO','M','1989-05-05','IRMAO');
+INSERT INTO `dependente` VALUES ('12345678966','Alicia','F','1988-12-30','Filha');
+INSERT INTO `dependente` VALUES ('12345678966','Elizabeth','F','1967-05-05','Esposa');
+INSERT INTO `dependente` VALUES ('12345678966','Michael','M','1988-01-04','Filho');
+INSERT INTO `dependente` VALUES ('33344555587','Alicia','F','1986-04-05','Filha');
+INSERT INTO `dependente` VALUES ('33344555587','Janaína','F','1958-05-03','Esposa');
+INSERT INTO `dependente` VALUES ('33344555587','Tiago','M','1983-10-25','Filho');
+INSERT INTO `dependente` VALUES ('98765432168','Antonio','M','1942-02-28','Marido');
+/*!40000 ALTER TABLE `dependente` ENABLE KEYS */;
+UNLOCK TABLES;
+DROP TABLE IF EXISTS `funcionario`;
+CREATE TABLE `funcionario` (
+  `CPF` char(11) NOT NULL,
+  `PNOME` varchar(15) NOT NULL,
+  `MINICIAL` char(1) DEFAULT NULL,
+  `UNOME` varchar(15) NOT NULL,
+  `DATANASC` date DEFAULT NULL,
+  `ENDERECO` varchar(30) DEFAULT NULL,
+  `SEXO` char(1) DEFAULT NULL,
+  `SALARIO` decimal(10,2) DEFAULT NULL,
+  `CPF_SUPERVISOR` char(11) DEFAULT NULL,
+  `DNR` int(5) DEFAULT NULL,
+  PRIMARY KEY (`CPF`),
+  KEY `CPF_SUPERVISOR` (`CPF_SUPERVISOR`),
+  KEY `DNR` (`DNR`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+LOCK TABLES `funcionario` WRITE;
+/*!40000 ALTER TABLE `funcionario` DISABLE KEYS */;
+INSERT INTO `funcionario` VALUES ('123456','Bruno','S','Ferreira','1984-05-06','Rua Florinda, 1200','M',8662,'88866555576',4);
+INSERT INTO `funcionario` VALUES ('12345678966','João','B','Silva','1965-01-09','Rua das Flores,7, São Paulo,SP','M',5635.8,'33344555587',5);
+INSERT INTO `funcionario` VALUES ('33344555587','Fernando','T','Wong','1955-12-08','Rua da Lapa, 24, São Paulo, SP','M',8928.2,'88866555576',5);
+INSERT INTO `funcionario` VALUES ('38989774578','Kleber','S','Montes','1988-01-02','Rua B, 45, Aragarcas - GO','M',10000,NULL,4);
+INSERT INTO `funcionario` VALUES ('45345345376','Joice','A','Leite','1972-07-31','Rua Timbira, 85 Bauru, SP','F',5166.5,'33344555587',5);
+INSERT INTO `funcionario` VALUES ('88866555576','Jorge','E','Brito','1937-11-10','Rua do Horto, 35, São Paulo, S','M',7205,'88866555576',1);
+INSERT INTO `funcionario` VALUES ('98765432168','Jenifer','S','Souza','1941-06-20','Av. Arthur Lima, 75, Santos,SP','F',3787.3,'88866555576',4);
+/*!40000 ALTER TABLE `funcionario` ENABLE KEYS */;
+UNLOCK TABLES;
+DROP TABLE IF EXISTS `localizacao_dep`;
+CREATE TABLE `localizacao_dep` (
+  `DNUMERO` int(5) NOT NULL,
+  `DLOCAL` varchar(15) NOT NULL,
+  PRIMARY KEY (`DNUMERO`,`DLOCAL`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+LOCK TABLES `localizacao_dep` WRITE;
+/*!40000 ALTER TABLE `localizacao_dep` DISABLE KEYS */;
+INSERT INTO `localizacao_dep` VALUES (1,'São Paulo');
+INSERT INTO `localizacao_dep` VALUES (4,'Santo André');
+INSERT INTO `localizacao_dep` VALUES (5,'Santos');
+/*!40000 ALTER TABLE `localizacao_dep` ENABLE KEYS */;
+UNLOCK TABLES;
+DROP TABLE IF EXISTS `projeto`;
+CREATE TABLE `projeto` (
+  `PROJNOME` varchar(15) NOT NULL,
+  `PROJNUMERO` int(5) NOT NULL,
+  `PROJLOCAL` varchar(15) DEFAULT NULL,
+  `DNUM` int(5) DEFAULT NULL,
+  PRIMARY KEY (`PROJNUMERO`),
+  UNIQUE KEY `PROJNOME` (`PROJNOME`),
+  KEY `DNUM` (`DNUM`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+LOCK TABLES `projeto` WRITE;
+/*!40000 ALTER TABLE `projeto` DISABLE KEYS */;
+INSERT INTO `projeto` VALUES ('Projeto X',1,'Santo André',5);
+INSERT INTO `projeto` VALUES ('Projeto Y',2,'Bauru',5);
+INSERT INTO `projeto` VALUES ('Produto Z',3,'São Paulo',5);
+INSERT INTO `projeto` VALUES ('Informatização',10,'Mauá',4);
+INSERT INTO `projeto` VALUES ('Reorganização',20,'São Paulo',1);
+INSERT INTO `projeto` VALUES ('Novo Benefício',30,'Santos',4);
+/*!40000 ALTER TABLE `projeto` ENABLE KEYS */;
+UNLOCK TABLES;
+DROP TABLE IF EXISTS `trabalha_em`;
+CREATE TABLE `trabalha_em` (
+  `FCPF` char(11) NOT NULL,
+  `PNR` int(5) NOT NULL,
+  `HORAS` decimal(3,1) DEFAULT NULL,
+  PRIMARY KEY (`FCPF`,`PNR`),
+  KEY `PNR` (`PNR`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+LOCK TABLES `trabalha_em` WRITE;
+/*!40000 ALTER TABLE `trabalha_em` DISABLE KEYS */;
+INSERT INTO `trabalha_em` VALUES ('12345678966',1,32);
+INSERT INTO `trabalha_em` VALUES ('12345678966',3,10);
+INSERT INTO `trabalha_em` VALUES ('12345678966',10,7);
+INSERT INTO `trabalha_em` VALUES ('33344555587',2,10);
+INSERT INTO `trabalha_em` VALUES ('33344555587',3,10);
+INSERT INTO `trabalha_em` VALUES ('33344555587',10,10);
+INSERT INTO `trabalha_em` VALUES ('33344555587',20,10);
+INSERT INTO `trabalha_em` VALUES ('45345345376',2,20);
+INSERT INTO `trabalha_em` VALUES ('88866555576',20,10);
+INSERT INTO `trabalha_em` VALUES ('98765432168',20,15);
+INSERT INTO `trabalha_em` VALUES ('98765432168',30,20);
+
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

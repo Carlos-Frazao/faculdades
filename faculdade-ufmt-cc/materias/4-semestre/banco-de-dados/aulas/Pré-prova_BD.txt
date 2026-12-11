@@ -1,0 +1,94 @@
+Questão 3)
+
+A) 
+
+CREATE TABLE CIDADE (
+    Cid_cod INT NOT NULL,
+    Cid_nome VARCHAR(30) NOT NULL,
+    Cid_estado VARCHAR(30) NOT NULL
+    CONSTRAINT pk_c_cod PRIMARY KEY (Cid_cod)
+);
+
+CREATE TABLE CLIENTE (
+    Cli_cod INT NOT NULL,
+    Cli_nome VARCHAR(30) NOT NULL,
+    Cli_end VARCHAR(30) NOT NULL,
+    Cid_cod INT NOT NULL,
+    CONSTRAINT pk_cli_cod PRIMARY KEY (Cli-cod)
+    CONSTRAINT fk_cliente_cidade FOREIGN KEY (Cid_cod) REFERENCES CIDADE(Cid_cod) SET NULL ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+
+B)
+INSERT INTO PACOTE (
+    Pct_cod,
+    Pct_destino,
+    Pct_preco,
+    Cod_operadora,
+    Pct_termino_promocao,
+    Pct_tipo) VALUES (100, 'Nova York', 1000.00, 1001, '2013-05-31', 'aéreo');
+
+
+C)
+UPDATE PACOTE
+SET Pct_origem = 'São Paulo' 
+WHERE Pct_cod = 100;
+
+D)
+DELETE FROM PACOTE
+WHERE Pct_cod = 100;
+
+E)
+SELECT Cli_nome
+FROM CLIENTE
+WHERE Cid_cod = (SELECT Cid_cod
+                 FROM CLIENTE
+                 WHERE Cli_nome = 'João Kleber
+);
+
+F)
+SELECT Cli_cpf
+FROM VENDAS
+WHERE Ven_data_venda >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
+GROUP BY Cli_cpf
+ORDER BY COUNT(*) DESC;
+
+G)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
